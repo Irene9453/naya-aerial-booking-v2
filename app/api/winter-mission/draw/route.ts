@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const uid = await couponApiUser(request);
     const orders = await eligibleOrders(uid);
     const draws = await Promise.all(orders.map(o => adminDb.collection("winterMissionDraws").doc(o.id).get()));
-    return NextResponse.json({ drawOpen: Date.now() < DRAW_END,
+    return NextResponse.json({ drawOpen: Date.now() >= MISSION_START && Date.now() < DRAW_END,
       orders: orders.map((o, i) => ({ ...o, claimed: draws[i].exists, prize: draws[i].data()?.prizeName ?? null })) });
   } catch(error) { return couponApiFailure(error); }
 }
