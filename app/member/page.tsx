@@ -986,6 +986,12 @@ const historyBookings = bookings
       </article>
 
 
+        <Link href="/winter-mission" className="mt-8 block rounded-3xl border border-rose-200 bg-rose-50 p-7 shadow-sm transition hover:bg-rose-100">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-rose-700">Naya&apos;s Secret Mission 🎄</p>
+          <h2 className="mt-2 text-2xl font-bold text-rose-900">娜婭的冬日秘密任務</h2>
+          <p className="mt-2 text-slate-600">十題闖關領專屬優惠，購課還可以立即抽獎，每抽必有獎！</p>
+          <span className="mt-3 inline-block font-semibold text-rose-700">前往冬日任務 →</span>
+        </Link>
         {message && (
           <p className="mt-6 text-center text-sm text-red-600">
             {message}
