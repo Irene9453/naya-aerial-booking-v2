@@ -3,13 +3,13 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import WinterMissionDemo from "@/components/WinterMissionDemo";
 
 type Question = { question: string; options: readonly string[] };
 type Mission = { questions: Question[]; active: boolean; completed: boolean; score: number | null; reward: string | null; letter: string | null };
 type DrawOrder = { id: string; packageName: string; claimed: boolean; prize: string | null };
 export default function WinterMissionPage() {
   const [token, setToken] = useState("");
+  const [authChecking, setAuthChecking] = useState(true);
   const [mission, setMission] = useState<Mission | null>(null);
   const [orders, setOrders] = useState<DrawOrder[]>([]);
   const [drawOpen, setDrawOpen] = useState(false);
@@ -31,10 +31,10 @@ export default function WinterMissionPage() {
     const [m, d] = await Promise.all([api("/api/winter-mission"), api("/api/winter-mission/draw")]);
     setMission(m); setOrders(d.orders); setDrawOpen(d.drawOpen);
   }, [api]);
-  useEffect(() => onAuthStateChanged(auth, user => {
+  useEffect(() => { const unsubscribe = onAuthStateChanged(auth, user => { setAuthChecking(false);
     if (!user) { setToken(""); setError("請先登入會員。"); return; }
     setToken(user.uid); refresh().catch(e => setError(e.message));
-  }), [refresh]);
+  }); return () => unsubscribe(); }, [refresh]);
   async function submit() {
     if (Object.keys(answers).length !== 10 || busy || !window.confirm("每人只能提交一次，確認送出答案嗎？")) return;
     setBusy(true); setError("");
@@ -62,7 +62,7 @@ export default function WinterMissionPage() {
         <p className="mt-1 text-sm text-slate-600">每題 10 分・完成即可收到老師的秘密信件 💌</p>
       </header>
       {error && <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{error}</div>}
-      {!token ? <div className="space-y-3 rounded-xl bg-white p-5"><p className="font-semibold text-rose-800">目前未登入預覽版</p><p className="text-sm leading-7 text-slate-600">預覽網站使用獨立網址，正式站已登入也不會自動同步。請先登入此預覽網站；冬日任務正式開放日期為 2026/12/20。</p><Link href="/login?redirect=%2Fwinter-mission" className="block rounded-xl bg-rose-700 p-3 text-center font-semibold text-white">前往會員登入</Link></div>
+      {authChecking ? <div className="rounded-xl bg-white p-5">正在確認會員登入狀態…</div> : !token ? <div className="space-y-3 rounded-xl bg-white p-5"><p className="font-semibold text-rose-800">目前未登入預覽版</p><p className="text-sm leading-7 text-slate-600">預覽網站使用獨立網址，正式站已登入也不會自動同步。請先登入此預覽網站；冬日任務正式開放日期為 2026/12/20。</p><Link href="/login?redirect=%2Fwinter-mission" className="block rounded-xl bg-rose-700 p-3 text-center font-semibold text-white">前往會員登入</Link></div>
         : !mission ? <div className="rounded-xl bg-white p-5">正在讀取活動資料…</div>
         : mission.completed ? <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
             <div className="text-center text-4xl">🎉</div>
@@ -87,8 +87,7 @@ export default function WinterMissionPage() {
               : <button disabled={busy || Object.keys(answers).length !== 10} onClick={submit} className="ml-auto rounded-xl bg-rose-700 px-5 py-3 text-white disabled:opacity-40">{busy ? "送出中…" : "確認送出（不可重考）"}</button>}
             </div>
           </section> : <p className="rounded-xl bg-white p-6 text-center">闖關尚未開放或已結束。</p>}
-      {!token && <WinterMissionDemo />}
-      {token && <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
+      {token && mission && <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
         <h2 className="text-xl font-bold">🎁 購課即時抽獎</h2>
         <p className="text-sm text-slate-600">2027/1/5 前符合資格的課程點數購買訂單，每筆可抽一次；抽獎開放至 1/10，100% 有獎。</p>
         {orders.length === 0 ? <p className="text-sm text-slate-500">尚無符合資格的購課訂單。</p>
