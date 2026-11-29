@@ -6,6 +6,7 @@ import {
   EmailAuthProvider,
   browserLocalPersistence,
   browserSessionPersistence,
+  inMemoryPersistence,
   setPersistence,
   reauthenticateWithCredential,
   reload,
@@ -70,7 +71,10 @@ export default function LoginPage() {
     try {
       // 1. Firebase 登入
       try { await setPersistence(auth, browserLocalPersistence); }
-      catch { await setPersistence(auth, browserSessionPersistence); }
+      catch {
+        try { await setPersistence(auth, browserSessionPersistence); }
+        catch { await setPersistence(auth, inMemoryPersistence); }
+      }
       const credential =
         await signInWithEmailAndPassword(
           auth,
@@ -147,7 +151,9 @@ if (!credential.user.emailVerified) {
           : "登入成功，正在前往會員中心……"
       );
 
-      window.location.replace(redirectPath);
+      // Keep the Firebase Auth instance alive while navigating; embedded iOS browsers
+      // may discard Web Storage when a full document navigation occurs.
+      router.replace(redirectPath);
     } catch (error: unknown) {
       console.error(error);
 
