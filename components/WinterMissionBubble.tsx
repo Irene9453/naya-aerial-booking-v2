@@ -26,7 +26,7 @@ export default function WinterMissionBubble({ isAdmin = false }: { isAdmin?: boo
   useEffect(() => {
     const now = Date.now();
     const active = now >= START && now < END;
-    const adminPreview = isAdmin && !active;
+    const adminPreview = isAdmin && now < START;
     setPreview(adminPreview);
     try {
       setVisible((active || adminPreview) && sessionStorage.getItem(DISMISS_KEY) !== "yes");
