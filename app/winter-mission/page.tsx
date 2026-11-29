@@ -32,8 +32,8 @@ export default function WinterMissionPage() {
     setMission(m); setOrders(d.orders); setDrawOpen(d.drawOpen);
   }, [api]);
   useEffect(() => { const unsubscribe = onAuthStateChanged(auth, user => { setAuthChecking(false);
-    if (!user) { setToken(""); setError("請先登入會員。"); return; }
-    setToken(user.uid); refresh().catch(e => setError(e.message));
+    if (!user) { setToken(""); setMission(null); setError(""); return; }
+    setToken(user.uid); setError(""); refresh().catch(e => setError(e.message));
   }); return () => unsubscribe(); }, [refresh]);
   async function submit() {
     if (Object.keys(answers).length !== 10 || busy || !window.confirm("每人只能提交一次，確認送出答案嗎？")) return;
@@ -63,7 +63,7 @@ export default function WinterMissionPage() {
       </header>
       {error && <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{error}</div>}
       {authChecking ? <div className="rounded-xl bg-white p-5">正在確認會員登入狀態…</div> : !token ? <div className="space-y-3 rounded-xl bg-white p-5"><p className="font-semibold text-rose-800">目前未登入預覽版</p><p className="text-sm leading-7 text-slate-600">預覽網站使用獨立網址，正式站已登入也不會自動同步。請先登入此預覽網站；冬日任務正式開放日期為 2026/12/20。</p><Link href="/login?redirect=%2Fwinter-mission" className="block rounded-xl bg-rose-700 p-3 text-center font-semibold text-white">前往會員登入</Link></div>
-        : !mission ? <div className="rounded-xl bg-white p-5">正在讀取活動資料…</div>
+        : !mission ? <div className="rounded-xl bg-white p-5">{error ? "會員已登入，但活動資料無法載入。請查看上方錯誤訊息。" : "正在讀取活動資料…"}</div>
         : mission.completed ? <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
             <div className="text-center text-4xl">🎉</div>
             <h2 className="text-center text-2xl font-bold">任務完成！{mission.score} 分</h2>
