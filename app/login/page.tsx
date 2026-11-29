@@ -4,6 +4,9 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import {
   EmailAuthProvider,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  setPersistence,
   reauthenticateWithCredential,
   reload,
   sendEmailVerification,
@@ -66,6 +69,8 @@ export default function LoginPage() {
 
     try {
       // 1. Firebase 登入
+      try { await setPersistence(auth, browserLocalPersistence); }
+      catch { await setPersistence(auth, browserSessionPersistence); }
       const credential =
         await signInWithEmailAndPassword(
           auth,
@@ -142,7 +147,7 @@ if (!credential.user.emailVerified) {
           : "登入成功，正在前往會員中心……"
       );
 
-      router.replace(redirectPath);
+      window.location.replace(redirectPath);
     } catch (error: unknown) {
       console.error(error);
 
