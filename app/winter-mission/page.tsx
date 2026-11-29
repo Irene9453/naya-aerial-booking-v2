@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import WinterMissionDemo from "@/components/WinterMissionDemo";
 
 type Question = { question: string; options: readonly string[] };
 type Mission = { questions: Question[]; active: boolean; completed: boolean; score: number | null; reward: string | null; letter: string | null };
@@ -86,6 +87,7 @@ export default function WinterMissionPage() {
               : <button disabled={busy || Object.keys(answers).length !== 10} onClick={submit} className="ml-auto rounded-xl bg-rose-700 px-5 py-3 text-white disabled:opacity-40">{busy ? "送出中…" : "確認送出（不可重考）"}</button>}
             </div>
           </section> : <p className="rounded-xl bg-white p-6 text-center">闖關尚未開放或已結束。</p>}
+      {!token && <WinterMissionDemo />}
       {token && <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
         <h2 className="text-xl font-bold">🎁 購課即時抽獎</h2>
         <p className="text-sm text-slate-600">2027/1/5 前符合資格的課程點數購買訂單，每筆可抽一次；抽獎開放至 1/10，100% 有獎。</p>
