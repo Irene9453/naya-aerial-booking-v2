@@ -153,8 +153,8 @@ const [showAllPointTransactions, setShowAllPointTransactions] =
       startLoadingDeadline();
       setIsLoading(true); setMember(null); setUserId(""); setBookings([]); setPointTransactions([]); setClassLocations({}); setMessage(""); setVerificationRequired(false);
       if (!user) {
+        setMessage("尚未登入目前這個網站。Vercel 預覽網址不會沿用正式網站的登入狀態，請在同一網址登入後返回會員中心。");
         finishLoading();
-        router.replace("/login");
         return;
       }
 
