@@ -48,13 +48,6 @@ Float with Strength. Find Yourself Within.
 With love,
 Naya ♡`;
 
-const PRIZES = [
-  { name: "免費空瑜一對一課程", weight: 1 },
-  { name: "免費旋轉課程 1 堂", weight: 4 },
-  { name: "免費空瑜課程一堂", weight: 10 },
-  { name: "下次購課 8 折券", weight: 25 },
-  { name: "下次購課 85 折券", weight: 60 },
-] as const;
 type Stage = "discover" | "intro" | "quiz" | "result";
 
 export default function WinterMissionPreviewPage() {
@@ -63,7 +56,6 @@ export default function WinterMissionPreviewPage() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [showLetter, setShowLetter] = useState(false);
-  const [drawn, setDrawn] = useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -81,7 +73,7 @@ export default function WinterMissionPreviewPage() {
 
   const score = QUESTIONS.reduce((sum, q, i) => sum + (answers[i] === q.answer ? 10 : 0), 0);
   const reward = score === 100 ? "65 折" : score === 90 ? "7 折" : score === 80 ? "8 折" : score >= 60 ? "85 折" : "9 折";
-  const reset = () => { setStage("discover"); setPosition(1); setIndex(0); setAnswers({}); setShowLetter(false); setDrawn(null); };
+  const reset = () => { setStage("discover"); setPosition(1); setIndex(0); setAnswers({}); setShowLetter(false); };
   const positions = [{ top: "18%", right: "12%" }, { top: "37%", right: "19%" }, { top: "58%", right: "8%" }, { top: "73%", right: "22%" }];
 
   return <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#fff2f5] via-[#fffdfc] to-[#eaf6fb] px-4 py-10 text-slate-800">
@@ -142,12 +134,6 @@ export default function WinterMissionPreviewPage() {
           <h3 className="text-center text-lg font-bold text-rose-900">💌 你有一封來自娜婭的秘密信件</h3>
           <button onClick={() => setShowLetter(v => !v)} className="w-full rounded-xl bg-rose-700 px-4 py-3 font-bold text-white">{showLetter ? "收起秘密信件" : "打開秘密信件"}</button>
           {showLetter && <article className="whitespace-pre-line text-sm leading-8 text-slate-700">{LETTER}</article>}
-        </div>
-        <div className="space-y-3 rounded-2xl bg-sky-50 p-5">
-          <h3 className="font-bold text-sky-900">🎁 購課抽獎動畫模擬</h3>
-          <p className="text-sm text-slate-600">正式活動是每筆符合資格的購課訂單可抽一次。這裡純粹體驗抽獎，不連接訂單或真實獎勵。</p>
-          {drawn && <p role="status" className="rounded-xl bg-white p-4 font-bold text-rose-800">恭喜抽中：{drawn} 🎉</p>}
-          <button onClick={() => { const roll=Math.floor(Math.random()*100);let cumulative=0;setDrawn(PRIZES.find(p=>(cumulative+=p.weight)>roll)?.name ?? PRIZES[4].name); }} className="w-full rounded-xl bg-amber-500 px-4 py-3 font-bold text-white">🎲 {drawn ? "再模擬抽一次" : "試試抽獎手氣"}</button>
         </div>
         <button onClick={reset} className="w-full rounded-xl border border-rose-300 px-4 py-3 font-semibold text-rose-800">↻ 重新玩一次</button>
       </section>}
