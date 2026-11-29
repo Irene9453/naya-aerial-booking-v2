@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { onAuthStateChanged, signInWithEmailAndPassword, setPersistence, browserLocalPersistence, browserSessionPersistence, inMemoryPersistence } from "firebase/auth";
+import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 type Question = { question: string; options: readonly string[] };
@@ -18,9 +18,6 @@ export default function WinterMissionPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [letterOpen, setLetterOpen] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loginBusy, setLoginBusy] = useState(false);
   const api = useCallback(async (path: string, method = "GET", body?: object) => {
     const current = await auth.currentUser?.getIdToken();
     if (!current) throw new Error("請先登入會員。");
@@ -38,31 +35,6 @@ export default function WinterMissionPage() {
     if (!user) { setToken(""); setMission(null); setError(""); return; }
     setToken(user.uid); setError(""); refresh().catch(e => setError(e.message));
   }); return () => unsubscribe(); }, [refresh]);
-  async function login(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (loginBusy) return;
-    setLoginBusy(true); setError("");
-    try {
-      // Avoid cross-page navigation entirely: especially important for iOS in-app browsers.
-      try { await setPersistence(auth, browserLocalPersistence); }
-      catch {
-        try { await setPersistence(auth, browserSessionPersistence); }
-        catch { await setPersistence(auth, inMemoryPersistence); }
-      }
-      const result = await signInWithEmailAndPassword(auth, email.trim(), password);
-      if (!result.user.emailVerified) {
-        setError("此帳號尚未完成 Email 驗證，請先至會員中心完成驗證。");
-        return;
-      }
-      // Auth state listener loads the mission on this very page, no route transition.
-      setPassword("");
-    } catch (e) {
-      const code = typeof e === "object" && e && "code" in e ? String(e.code) : "";
-      if (["auth/invalid-credential","auth/wrong-password","auth/user-not-found"].includes(code)) setError("Email 或密碼不正確。");
-      else if (code === "auth/too-many-requests") setError("登入嘗試過多，請稍後重試。");
-      else setError("登入失敗，請確認網路或使用 Safari 開啟此頁。");
-    } finally { setLoginBusy(false); }
-  }
   async function submit() {
     if (Object.keys(answers).length !== 10 || busy || !window.confirm("每人只能提交一次，確認送出答案嗎？")) return;
     setBusy(true); setError("");
@@ -90,16 +62,12 @@ export default function WinterMissionPage() {
         <p className="mt-1 text-sm text-slate-600">每題 10 分・完成即可收到老師的秘密信件 💌</p>
       </header>
       {error && <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{error}</div>}
-      {authChecking ? <div className="rounded-xl bg-white p-5">正在確認會員登入狀態…</div> : !token ? <form onSubmit={login} className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-rose-800">🔐 會員登入後即可參加</h2>
-            <p className="text-sm leading-6 text-slate-600">直接在此登入，不需切換頁面。活動於 2026/12/20 開始，正式闖關每人限一次。</p>
-            <label htmlFor="winter-email" className="block text-sm font-semibold">會員 Email</label>
-            <input id="winter-email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className="w-full rounded-xl border border-slate-300 p-3" placeholder="請輸入 Email"/>
-            <label htmlFor="winter-password" className="block text-sm font-semibold">密碼</label>
-            <input id="winter-password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} className="w-full rounded-xl border border-slate-300 p-3" placeholder="請輸入密碼"/>
-            <button disabled={loginBusy} type="submit" className="w-full rounded-xl bg-rose-700 p-3 font-semibold text-white disabled:opacity-40">{loginBusy ? "正在登入…" : "登入並進入冬日任務"}</button>
-            <Link href="/forgot-password" className="block text-center text-sm text-rose-700 underline">忘記密碼？</Link>
-          </form>
+      {authChecking ? <div className="rounded-xl bg-white p-5">正在確認會員登入狀態…</div> : !token ? <section className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
+          <h2 className="text-xl font-bold text-rose-800">🔒 僅限已登入會員參加</h2>
+          <p className="text-sm leading-7 text-slate-600">冬日任務使用 Naya Aerial Booking 原本的會員登入狀態，不會另外要求帳號密碼。請先在同一網站登入會員，並從「會員中心 → 娜婭的冬日秘密任務」進入。</p>
+          <p className="rounded-xl bg-amber-50 p-3 text-sm leading-6 text-amber-900">目前是獨立的預覽網域，無法直接沿用正式網站已登入的工作階段。正式整合後，將直接使用會員中心的登入狀態。</p>
+          <Link href="/member" className="block rounded-xl bg-rose-700 p-3 text-center font-semibold text-white">返回會員中心</Link>
+        </section>
         : !mission ? <div className="rounded-xl bg-white p-5">{error ? "會員已登入，但活動資料無法載入。請查看上方錯誤訊息。" : "正在讀取活動資料…"}</div>
         : mission.completed ? <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
             <div className="text-center text-4xl">🎉</div>
