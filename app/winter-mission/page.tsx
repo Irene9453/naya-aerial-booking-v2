@@ -61,7 +61,7 @@ export default function WinterMissionPage() {
         <p className="mt-1 text-sm text-slate-600">每題 10 分・完成即可收到老師的秘密信件 💌</p>
       </header>
       {error && <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{error}</div>}
-      {!token ? <div className="rounded-xl bg-white p-5">請先登入會員，才能參加活動。</div>
+      {!token ? <div className="space-y-3 rounded-xl bg-white p-5"><p className="font-semibold text-rose-800">目前未登入預覽版</p><p className="text-sm leading-7 text-slate-600">預覽網站使用獨立網址，正式站已登入也不會自動同步。請先登入此預覽網站；冬日任務正式開放日期為 2026/12/20。</p><Link href="/login?redirect=%2Fwinter-mission" className="block rounded-xl bg-rose-700 p-3 text-center font-semibold text-white">前往會員登入</Link></div>
         : !mission ? <div className="rounded-xl bg-white p-5">正在讀取活動資料…</div>
         : mission.completed ? <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
             <div className="text-center text-4xl">🎉</div>
