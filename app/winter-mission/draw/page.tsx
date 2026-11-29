@@ -3,15 +3,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { useSearchParams } from "next/navigation";
 import { auth } from "@/lib/firebase";
 
 type DrawOrder = { id: string; packageName: string; claimed: boolean; prize: string | null };
 type DrawData = { orders: DrawOrder[]; drawOpen: boolean };
 
 export default function WinterPurchaseDrawPage() {
-  const params = useSearchParams();
-  const requestedOrder = params.get("orderId");
+  const [requestedOrder, setRequestedOrder] = useState<string | null>(null);
   const [checking, setChecking] = useState(true);
   const [signedIn, setSignedIn] = useState(false);
   const [data, setData] = useState<DrawData | null>(null);
@@ -31,6 +29,7 @@ export default function WinterPurchaseDrawPage() {
   }, []);
 
   useEffect(() => {
+    setRequestedOrder(new URLSearchParams(window.location.search).get("orderId"));
     return onAuthStateChanged(auth, user => {
       setChecking(false);
       setSignedIn(Boolean(user));
