@@ -6,13 +6,10 @@ import { auth } from "@/lib/firebase";
 
 type Question = { question: string; options: readonly string[] };
 type Mission = { questions: Question[]; active: boolean; completed: boolean; score: number | null; reward: string | null; letter: string | null };
-type DrawOrder = { id: string; packageName: string; claimed: boolean; prize: string | null };
 export default function WinterMissionPage() {
   const [token, setToken] = useState("");
   const [authChecking, setAuthChecking] = useState(true);
   const [mission, setMission] = useState<Mission | null>(null);
-  const [orders, setOrders] = useState<DrawOrder[]>([]);
-  const [drawOpen, setDrawOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -28,8 +25,8 @@ export default function WinterMissionPage() {
     return value;
   }, []);
   const refresh = useCallback(async () => {
-    const [m, d] = await Promise.all([api("/api/winter-mission"), api("/api/winter-mission/draw")]);
-    setMission(m); setOrders(d.orders); setDrawOpen(d.drawOpen);
+    const missionData = await api("/api/winter-mission");
+    setMission(missionData);
   }, [api]);
   useEffect(() => { const unsubscribe = onAuthStateChanged(auth, user => { setAuthChecking(false);
     if (!user) { setToken(""); setMission(null); setError(""); return; }
@@ -40,14 +37,6 @@ export default function WinterMissionPage() {
     setBusy(true); setError("");
     try { await api("/api/winter-mission", "POST", { answers: Array.from({ length: 10 }, (_, i) => answers[i]) });
       await refresh(); setLetterOpen(true);
-    } catch(e) { setError((e as Error).message); } finally { setBusy(false); }
-  }
-  async function draw(orderId: string) {
-    if (busy || !window.confirm("此筆訂單只有一次抽獎機會，現在開始抽獎嗎？")) return;
-    setBusy(true); setError("");
-    try { const result = await api("/api/winter-mission/draw", "POST", { orderId });
-      window.alert("🎉 恭喜抽中：" + result.prize + "\n獎勵有效至 " + result.expiresOn);
-      await refresh();
     } catch(e) { setError((e as Error).message); } finally { setBusy(false); }
   }
   const q = mission?.questions[index];
@@ -92,15 +81,6 @@ export default function WinterMissionPage() {
               : <button disabled={busy || Object.keys(answers).length !== 10} onClick={submit} className="ml-auto rounded-xl bg-rose-700 px-5 py-3 text-white disabled:opacity-40">{busy ? "送出中…" : "確認送出（不可重考）"}</button>}
             </div>
           </section> : <p className="rounded-xl bg-white p-6 text-center">闖關尚未開放或已結束。</p>}
-      {token && mission && <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-bold">🎁 購課即時抽獎</h2>
-        <p className="text-sm text-slate-600">2027/1/5 前符合資格的課程點數購買訂單，每筆可抽一次；抽獎開放至 1/10，100% 有獎。</p>
-        {orders.length === 0 ? <p className="text-sm text-slate-500">尚無符合資格的購課訂單。</p>
-          : orders.map(o => <div key={o.id} className="flex items-center justify-between gap-3 rounded-xl border p-3">
-            <div><div className="font-medium">{o.packageName}</div><div className="text-xs text-slate-500">{o.claimed ? "已抽中：" + o.prize : "待抽獎"}</div></div>
-            {!o.claimed && <button disabled={!drawOpen || busy} onClick={() => draw(o.id)} className="rounded-xl bg-amber-500 px-4 py-2 font-medium text-white disabled:opacity-40">立即抽獎</button>}
-          </div>)}
-      </section>}
       <p className="text-center text-xs text-slate-500">Float with Strength. Find Yourself Within.</p>
     </div>
   </main>;
