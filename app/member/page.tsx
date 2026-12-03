@@ -28,6 +28,7 @@ import SpecialLeaveBalance from "@/components/SpecialLeaveBalance";
 import MemberAerialJourney from "@/components/MemberAerialJourney";
 import LegacyMemberClaim from "@/components/LegacyMemberClaim";
 import MemberTrialVouchers from "@/components/MemberTrialVouchers";
+import WinterMissionBubble from "@/components/WinterMissionBubble";
 
 type MemberData = {
   name: string;
@@ -152,8 +153,8 @@ const [showAllPointTransactions, setShowAllPointTransactions] =
       startLoadingDeadline();
       setIsLoading(true); setMember(null); setUserId(""); setBookings([]); setPointTransactions([]); setClassLocations({}); setMessage(""); setVerificationRequired(false);
       if (!user) {
+        setMessage("尚未登入目前這個網站。Vercel 預覽網址不會沿用正式網站的登入狀態，請在同一網址登入後返回會員中心。");
         finishLoading();
-        router.replace("/login");
         return;
       }
 
@@ -593,6 +594,15 @@ const historyBookings = bookings
   我的紅利與優惠券
 </Link>
 
+  {process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === "true" && (
+    <Link
+      href="/winter-mission/rewards"
+      className="mt-2 inline-block rounded-xl border border-amber-300 bg-white px-6 py-3 font-semibold text-amber-800 hover:bg-amber-50"
+    >
+      冬日免費課獎勵（測試）
+    </Link>
+  )}
+
 </div>
             <p className="mt-2 text-sm text-slate-500">
               可用於預約課程
@@ -991,6 +1001,7 @@ const historyBookings = bookings
             {message}
           </p>
         )}
+<WinterMissionBubble isAdmin={member.role === "admin"} />
 {member.role === "admin" && (
   <div className="mt-8 rounded-3xl border border-orange-100 bg-orange-50 p-7">
     <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700">
