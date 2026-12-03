@@ -79,6 +79,11 @@ export default function WinterPurchaseDrawPage() {
         <p className="text-sm leading-7 text-slate-600">抽獎與你的真實購課訂單綁定，不能透過未登入的預覽版獲得抽獎機會。</p>
         <Link href="/member" className="block rounded-xl bg-rose-700 p-3 text-center font-semibold text-white">返回會員中心</Link>
       </section>}
+      {signedIn && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === "true" && (
+        <Link href="/winter-mission/rewards" className="block rounded-xl bg-white p-4 font-semibold text-rose-800 underline">
+          查看及兌換冬日免費課獎勵（測試）
+        </Link>
+      )}
       {signedIn && !data && !error && <p className="rounded-xl bg-white p-5">正在核對已確認收款的購課訂單…</p>}
       {signedIn && data && <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
         <h2 className="text-lg font-bold">我的購課抽獎機會</h2>
