@@ -10,7 +10,6 @@ import {
   query,
   Timestamp,
 } from "firebase/firestore";
-import { useRouter } from "next/navigation";
 import { auth, db } from "@/lib/firebase";
 import AdminCouponValidityManager from "@/components/AdminCouponValidityManager";
 import AdminSection from "@/components/AdminSection";
@@ -87,7 +86,6 @@ function formatDateTime(timestamp: Timestamp | null) {
 import { memberConnectionMessage } from "@/lib/clientConnection";
 
 export default function AdminPage() {
-  const router = useRouter();
 
   const [students, setStudents] = useState<StudentData[]>([]);
   const [classes, setClasses] = useState<ClassData[]>([]);
@@ -283,7 +281,7 @@ allowMonthlyBooking: Boolean(
       disposed = true; generation++; clearTimeout(timer);
       unsubscribeAuth(); unsubscribeAdmin?.(); stopData();
     };
-  }, [router, loadAttempt]);
+  }, [loadAttempt]);
 
   if (isLoading) {
     return (
