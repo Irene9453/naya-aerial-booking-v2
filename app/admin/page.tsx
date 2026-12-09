@@ -10,7 +10,6 @@ import {
   query,
   Timestamp,
 } from "firebase/firestore";
-import { useRouter } from "next/navigation";
 import { auth, db } from "@/lib/firebase";
 import AdminCouponValidityManager from "@/components/AdminCouponValidityManager";
 import AdminSection from "@/components/AdminSection";
@@ -25,6 +24,7 @@ import AdminBirthdayBenefitNotify from "@/components/AdminBirthdayBenefitNotify"
 import AdminLegacyCouponAudit from "@/components/AdminLegacyCouponAudit";
 import AdminCouponGiftManager from "@/components/AdminCouponGiftManager";
 import AdminTrialVoucherManager from "@/components/AdminTrialVoucherManager";
+import AdminEmailVerificationLink from "@/components/AdminEmailVerificationLink";
 import AdminPurchaseRequests from "@/components/AdminPurchaseRequests";
 import AdminSpecialLeaveManager from "@/components/AdminSpecialLeaveManager";
 import MovementLibrary from "@/components/MovementLibrary";
@@ -86,7 +86,6 @@ function formatDateTime(timestamp: Timestamp | null) {
 import { memberConnectionMessage } from "@/lib/clientConnection";
 
 export default function AdminPage() {
-  const router = useRouter();
 
   const [students, setStudents] = useState<StudentData[]>([]);
   const [classes, setClasses] = useState<ClassData[]>([]);
@@ -123,8 +122,9 @@ export default function AdminPage() {
       startLoadingDeadline();
       setIsAdmin(false); setIsLoading(true); setStudents([]); setClasses([]); setMessage("");
       if (!user) {
+        // Avoid a redirect loop if this preview cannot restore the Firebase login.
+        setMessage("此網站目前沒有可使用的登入狀態。測試版可能與正式版使用不同的 Firebase 帳號資料，請確認測試環境權限。");
         finishLoading();
-        router.replace("/login?redirect=/admin");
         return;
       }
 
@@ -136,7 +136,7 @@ export default function AdminPage() {
           if (!isCurrent()) return;
           if (!snapshot.exists()) {
             stopData(); setIsAdmin(false); finishLoading();
-            router.replace("/member");
+            setMessage("此帳號在目前 Firebase 專案找不到會員資料。測試版會員資料不一定與正式版相同。");
             return;
           }
 
@@ -144,7 +144,7 @@ export default function AdminPage() {
 
           if (role !== "admin") {
             stopData(); setIsAdmin(false); finishLoading();
-            router.replace("/member");
+            setMessage("此帳號在目前 Firebase 專案不是管理員，請確認測試環境權限。");
             return;
           }
 
@@ -281,7 +281,7 @@ allowMonthlyBooking: Boolean(
       disposed = true; generation++; clearTimeout(timer);
       unsubscribeAuth(); unsubscribeAdmin?.(); stopData();
     };
-  }, [router, loadAttempt]);
+  }, [loadAttempt]);
 
   if (isLoading) {
     return (
@@ -298,7 +298,7 @@ allowMonthlyBooking: Boolean(
     <div className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center">
       <h1 className="text-2xl font-bold text-slate-900">暫時無法開啟管理後台</h1>
       <p role="status" className="mt-4 text-slate-700">{message || "請使用管理員帳號登入。"}</p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => setLoadAttempt(value => value + 1)} className="rounded-xl bg-sky-700 px-5 py-3 font-semibold text-white">重新載入</button><Link href="/login?redirect=/admin" className="rounded-xl border border-sky-600 px-5 py-3 font-semibold text-sky-800">前往登入頁</Link></div>
+      <div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => setLoadAttempt(value => value + 1)} className="rounded-xl bg-sky-700 px-5 py-3 font-semibold text-white">重新載入</button><Link href="/login?redirect=/admin" className="rounded-xl border border-sky-600 px-5 py-3 font-semibold text-sky-800">前往登入頁</Link><a href="https://naya-aerial-booking-v2.vercel.app/admin" className="rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-800">前往正式後台</a></div>
     </div>
   </section>;
 
@@ -365,6 +365,7 @@ allowMonthlyBooking: Boolean(
 
 {/* 舊會員移轉管理 */}
 <AdminSection title="舊會員移轉管理"><AdminLegacyMemberManager /></AdminSection>
+<AdminSection title="Email 驗證協助" description="為未完成驗證的學生產生專屬連結，管理員自行寄送"><AdminEmailVerificationLink students={students} /></AdminSection>
 <AdminSection title="體驗券發放／換券" description="會員誤購券種可安全換券，並保留操作紀錄"><AdminTrialVoucherManager students={students} /></AdminSection>
 {/* 會員管理 */}
 <AdminSection title="會員與點數"><StudentManager students={students} /></AdminSection>
