@@ -124,8 +124,9 @@ export default function AdminPage() {
       startLoadingDeadline();
       setIsAdmin(false); setIsLoading(true); setStudents([]); setClasses([]); setMessage("");
       if (!user) {
+        // Avoid a redirect loop if this preview cannot restore the Firebase login.
+        setMessage("此網站目前沒有可使用的登入狀態。測試版可能與正式版使用不同的 Firebase 帳號資料，請確認測試環境權限。");
         finishLoading();
-        router.replace("/login?redirect=/admin");
         return;
       }
 
@@ -137,7 +138,7 @@ export default function AdminPage() {
           if (!isCurrent()) return;
           if (!snapshot.exists()) {
             stopData(); setIsAdmin(false); finishLoading();
-            router.replace("/member");
+            setMessage("此帳號在目前 Firebase 專案找不到會員資料。測試版會員資料不一定與正式版相同。");
             return;
           }
 
@@ -145,7 +146,7 @@ export default function AdminPage() {
 
           if (role !== "admin") {
             stopData(); setIsAdmin(false); finishLoading();
-            router.replace("/member");
+            setMessage("此帳號在目前 Firebase 專案不是管理員，請確認測試環境權限。");
             return;
           }
 
@@ -299,7 +300,7 @@ allowMonthlyBooking: Boolean(
     <div className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center">
       <h1 className="text-2xl font-bold text-slate-900">暫時無法開啟管理後台</h1>
       <p role="status" className="mt-4 text-slate-700">{message || "請使用管理員帳號登入。"}</p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => setLoadAttempt(value => value + 1)} className="rounded-xl bg-sky-700 px-5 py-3 font-semibold text-white">重新載入</button><Link href="/login?redirect=/admin" className="rounded-xl border border-sky-600 px-5 py-3 font-semibold text-sky-800">前往登入頁</Link></div>
+      <div className="mt-6 flex flex-wrap justify-center gap-3"><button type="button" onClick={() => setLoadAttempt(value => value + 1)} className="rounded-xl bg-sky-700 px-5 py-3 font-semibold text-white">重新載入</button><Link href="/login?redirect=/admin" className="rounded-xl border border-sky-600 px-5 py-3 font-semibold text-sky-800">前往登入頁</Link><a href="https://naya-aerial-booking-v2.vercel.app/admin" className="rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-800">前往正式後台</a></div>
     </div>
   </section>;
 
