@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 const QUESTIONS = [
   { question: "你的老師叫什麼名字", options: ["瑪雅", "喇牙", "娜婭", "咪呀"], answer: 2 },
@@ -178,6 +179,7 @@ export default function WinterMissionPreviewPage() {
           <p className="mt-2 text-4xl font-bold text-rose-900">{coupon.reward}</p>
           <p className="text-sm text-rose-900">有效至 {coupon.expiresOn} 23:59（台灣時間）</p>
           <p className="text-xs leading-6 text-rose-700">測試券已儲存於此瀏覽器；重新整理仍可查看結果。每筆訂單限一張、不能與其他券併用。此券不能在正式會員購課時折抵。</p>
+          <Link href="/winter-mission-preview/coupons" className="block rounded-xl bg-rose-700 px-4 py-3 font-semibold text-white">查看「我的測試優惠券」 →</Link>
         </div>
         <div className="space-y-4 rounded-2xl bg-[#fff9f4] p-5 text-left">
           <h3 className="text-center text-lg font-bold text-rose-900">💌 你有一封來自娜婭的秘密信件</h3>
