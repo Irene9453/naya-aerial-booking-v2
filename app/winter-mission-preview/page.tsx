@@ -48,6 +48,15 @@ Float with Strength. Find Yourself Within.
 With love,
 Naya ♡`;
 
+type PreviewCoupon = { score: number; reward: string; issuedAt: string; expiresOn: string };
+const PREVIEW_COUPON_KEY = "naya_winter_mission_coupon_preview_once_2026";
+function previewExpiry(now: Date): string {
+  const taipei = new Date(now.getTime() + 8 * 3600000);
+  const year = taipei.getUTCFullYear(), month = taipei.getUTCMonth(), day = taipei.getUTCDate();
+  const next = new Date(Date.UTC(year, month + 6, 1));
+  const maxDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth(), Math.min(day, maxDay))).toISOString().slice(0, 10);
+}
 type Stage = "discover" | "intro" | "quiz" | "result";
 
 export default function WinterMissionPreviewPage() {
@@ -56,8 +65,43 @@ export default function WinterMissionPreviewPage() {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [showLetter, setShowLetter] = useState(false);
+  const [coupon, setCoupon] = useState<PreviewCoupon | null>(null);
+  const [storageReady, setStorageReady] = useState(false);
+  const [storageError, setStorageError] = useState("");
   const [reducedMotion, setReducedMotion] = useState(false);
 
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(PREVIEW_COUPON_KEY);
+      if (stored) {
+        const value = JSON.parse(stored) as PreviewCoupon;
+        if (typeof value.score === "number" && typeof value.reward === "string" &&
+            typeof value.issuedAt === "string" && typeof value.expiresOn === "string") {
+          setCoupon(value); setStage("result");
+        }
+      }
+    } catch {
+      setStorageError("無法使用瀏覽器儲存空間，為避免重複領券，這個裝置目前不能完成試玩。請使用一般瀏覽器開啟。");
+    } finally { setStorageReady(true); }
+  }, []);
+  function submitPreview() {
+    if (Object.keys(answers).length !== QUESTIONS.length || storageError) return;
+    try {
+      const previous = window.localStorage.getItem(PREVIEW_COUPON_KEY);
+      if (previous) {
+        const record = JSON.parse(previous) as PreviewCoupon;
+        setCoupon(record); setStage("result"); return;
+      }
+      const now = new Date();
+      const record: PreviewCoupon = {
+        score, reward, issuedAt: now.toISOString(), expiresOn: previewExpiry(now),
+      };
+      window.localStorage.setItem(PREVIEW_COUPON_KEY, JSON.stringify(record));
+      setCoupon(record); setStage("result");
+    } catch {
+      setStorageError("測試優惠券無法儲存，因此沒有完成本次作答。請確認瀏覽器允許儲存網站資料。");
+    }
+  }
   useEffect(() => {
     const m = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(m.matches);
@@ -73,7 +117,6 @@ export default function WinterMissionPreviewPage() {
 
   const score = QUESTIONS.reduce((sum, q, i) => sum + (answers[i] === q.answer ? 10 : 0), 0);
   const reward = score === 100 ? "65 折" : score === 90 ? "7 折" : score === 80 ? "8 折" : score >= 60 ? "85 折" : "9 折";
-  const reset = () => { setStage("discover"); setPosition(1); setIndex(0); setAnswers({}); setShowLetter(false); };
   const positions = [{ top: "18%", right: "12%" }, { top: "37%", right: "19%" }, { top: "58%", right: "8%" }, { top: "73%", right: "22%" }];
 
   return <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#fff2f5] via-[#fffdfc] to-[#eaf6fb] px-4 py-10 text-slate-800">
@@ -90,7 +133,8 @@ export default function WinterMissionPreviewPage() {
         <p className="mt-2 text-lg font-medium text-rose-700">娜婭的冬日秘密任務</p>
         <p className="mt-3 text-sm text-slate-600">Float with Strength. Find Yourself Within.</p>
       </header>
-      {stage === "discover" && <section className="relative min-h-[380px] overflow-hidden rounded-[30px] border border-white bg-gradient-to-br from-white/90 via-rose-50/90 to-sky-100/70 p-7 shadow-sm">
+      {storageError && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{storageError}</p>}
+      {storageReady && stage === "discover" && <section className="relative min-h-[380px] overflow-hidden rounded-[30px] border border-white bg-gradient-to-br from-white/90 via-rose-50/90 to-sky-100/70 p-7 shadow-sm">
         <p className="text-center text-sm leading-7 text-slate-600">Psst... 聽說這個冬天，娜婭在這裡藏了一個秘密。<br/>找找畫面裡漂浮的蝴蝶泡泡吧！</p>
         <button aria-label="點擊蝴蝶泡泡，發現秘密任務" onClick={() => setStage("intro")}
           className="absolute flex h-[86px] w-[86px] flex-col items-center justify-center rounded-full border border-white/90 bg-gradient-to-br from-sky-100/95 via-white to-pink-200/95 text-rose-800 shadow-[0_4px_35px_rgba(198,116,159,.32)] ring-2 ring-white/80 focus-visible:outline-2 focus-visible:outline-rose-600"
@@ -99,14 +143,14 @@ export default function WinterMissionPreviewPage() {
         </button>
         <p className="absolute bottom-5 left-0 right-0 text-center text-xs text-slate-400">泡泡會慢慢移動，點一下就能開啟彩蛋</p>
       </section>}
-      {stage === "intro" && <section className="space-y-5 rounded-[30px] bg-white p-7 text-center shadow-sm">
+      {storageReady && stage === "intro" && <section className="space-y-5 rounded-[30px] bg-white p-7 text-center shadow-sm">
         <p className="text-5xl">💌</p>
         <h2 className="text-2xl font-bold text-rose-900">你發現娜婭的秘密了！</h2>
         <p className="leading-8 text-slate-600">這裡藏著 10 道小關卡、專屬購課優惠，還有一封老師想對你說的信。你真的了解娜婭嗎？</p>
         <p className="text-sm text-rose-700">10 題・每題 10 分・正式活動一人限挑戰一次</p>
         <button onClick={() => setStage("quiz")} className="w-full rounded-2xl bg-rose-700 px-5 py-4 font-bold text-white hover:bg-rose-800">🦋 開始秘密任務</button>
       </section>}
-      {stage === "quiz" && <section className="space-y-5 rounded-[30px] bg-white p-6 shadow-sm sm:p-8">
+      {storageReady && stage === "quiz" && <section className="space-y-5 rounded-[30px] bg-white p-6 shadow-sm sm:p-8">
         <div className="flex items-center justify-between text-sm text-rose-700"><span>SECRET MISSION</span><span>{index + 1} / 10</span></div>
         <div className="flex gap-1.5">{QUESTIONS.map((_, i) => <div key={i} className={`h-2 flex-1 rounded-full ${i <= index ? "bg-rose-400" : "bg-rose-100"}`} />)}</div>
         <p className="text-sm text-slate-500">第 {index + 1} 題 · 每題 10 分</p>
@@ -117,27 +161,32 @@ export default function WinterMissionPreviewPage() {
         </button>)}</div>
         <div className="flex gap-3">
           <button disabled={index === 0} onClick={() => setIndex(i=>i-1)} className="rounded-xl border border-slate-200 px-4 py-3 disabled:opacity-30">上一題</button>
-          <button disabled={answers[index] === undefined || (index === 9 && Object.keys(answers).length !== 10)}
-            onClick={() => index === 9 ? setStage("result") : setIndex(i=>i+1)}
+          <button disabled={Boolean(storageError) || answers[index] === undefined || (index === 9 && Object.keys(answers).length !== 10)}
+            onClick={() => index === 9 ? submitPreview() : setIndex(i=>i+1)}
             className="ml-auto rounded-xl bg-rose-700 px-5 py-3 font-bold text-white disabled:opacity-35">
             {index === 9 ? "🎁 揭曉任務結果" : "下一題 →"}
           </button>
         </div>
       </section>}
-      {stage === "result" && <section className="space-y-6 rounded-[30px] bg-white p-7 text-center shadow-sm">
+      {storageReady && stage === "result" && coupon && <section className="space-y-6 rounded-[30px] bg-white p-7 text-center shadow-sm">
         <p className="text-5xl">🎉🦋</p>
         <h2 className="text-2xl font-bold text-rose-900">秘密任務完成！</h2>
         <p className="text-slate-500">你的闖關成績</p>
-        <p className="text-5xl font-bold text-rose-700">{score} <span className="text-xl text-slate-400">/ 100</span></p>
-        <div className="rounded-2xl bg-rose-50 p-5"><p className="text-sm text-rose-800">解鎖專屬購課優惠</p><p className="mt-2 text-4xl font-bold text-rose-900">{reward}</p><p className="mt-2 text-xs text-rose-600">試玩結果，不會發放正式優惠券</p></div>
+        <p className="text-5xl font-bold text-rose-700">{coupon.score} <span className="text-xl text-slate-400">/ 100</span></p>
+        <div className="space-y-3 rounded-2xl bg-rose-50 p-5">
+          <p className="text-sm font-semibold text-rose-800">🎟️ 已自動發放試玩優惠券</p>
+          <p className="mt-2 text-4xl font-bold text-rose-900">{coupon.reward}</p>
+          <p className="text-sm text-rose-900">有效至 {coupon.expiresOn} 23:59（台灣時間）</p>
+          <p className="text-xs leading-6 text-rose-700">測試券已儲存於此瀏覽器；重新整理仍可查看結果。每筆訂單限一張、不能與其他券併用。此券不能在正式會員購課時折抵。</p>
+        </div>
         <div className="space-y-4 rounded-2xl bg-[#fff9f4] p-5 text-left">
           <h3 className="text-center text-lg font-bold text-rose-900">💌 你有一封來自娜婭的秘密信件</h3>
           <button onClick={() => setShowLetter(v => !v)} className="w-full rounded-xl bg-rose-700 px-4 py-3 font-bold text-white">{showLetter ? "收起秘密信件" : "打開秘密信件"}</button>
           {showLetter && <article className="whitespace-pre-line text-sm leading-8 text-slate-700">{LETTER}</article>}
         </div>
-        <button onClick={reset} className="w-full rounded-xl border border-rose-300 px-4 py-3 font-semibold text-rose-800">↻ 重新玩一次</button>
+        <p className="rounded-xl bg-slate-50 p-4 text-center text-sm leading-7 text-slate-700">✅ 本次闖關已完成，優惠券已領取。每人只能玩一次，因此不提供重新挑戰功能。</p>
       </section>}
-      <footer className="pb-6 text-center text-xs leading-6 text-slate-500">此為獨立網頁試玩版，不需登入，不會讀取或修改會員帳號、課卡、點數、正式抽獎及優惠券資料。<br/>正式活動：2026/12/20–2027/1/5</footer>
+      <footer className="pb-6 text-center text-xs leading-6 text-slate-500">此為獨立網頁試玩版，不需登入。測試券只保留於本瀏覽器，不會讀取或修改會員帳號、課卡、點數、正式抽獎及優惠券資料。<br/>正式活動：2026/12/20–2027/1/5</footer>
     </div>
   </main>;
 }
