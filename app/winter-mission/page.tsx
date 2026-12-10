@@ -5,7 +5,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 type Question = { question: string; options: readonly string[] };
-type Mission = { questions: Question[]; active: boolean; completed: boolean; score: number | null; reward: string | null; letter: string | null };
+type Mission = { questions: Question[]; active: boolean; completed: boolean; score: number | null; reward: string | null; letter: string | null; coupon: { issued: boolean; id: string | null; status: string | null; expiresOn: string | null; expiresAtMillis: number | null } | null };
 export default function WinterMissionPage() {
   const [token, setToken] = useState("");
   const [authChecking, setAuthChecking] = useState(true);
@@ -61,7 +61,13 @@ export default function WinterMissionPage() {
         : mission.completed ? <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
             <div className="text-center text-4xl">🎉</div>
             <h2 className="text-center text-2xl font-bold">任務完成！{mission.score} 分</h2>
-            <p className="text-center text-rose-700">你的 {mission.reward} 折扣優惠已發送至會員帳號。</p>
+            <p className="text-center text-rose-700">恭喜解鎖冬日秘密任務 {mission.reward} 專屬購課優惠！</p>
+            {mission.coupon?.issued ? <div className="space-y-3 rounded-2xl bg-rose-50 p-5 text-center">
+              <p className="font-semibold text-rose-900">{mission.coupon.status === "available" && (!mission.coupon.expiresAtMillis || Date.now() < mission.coupon.expiresAtMillis) ? "🎟️ 優惠券已發放至會員帳號" : "🎟️ 優惠券已發放（請查看目前使用狀態）"}</p>
+              {mission.coupon.expiresOn && <p className="text-sm text-rose-800">有效期限：{mission.coupon.expiresOn} 23:59（台灣時間）</p>}
+              <p className="text-xs text-slate-600">每筆課卡訂單限使用一張優惠券，不能與生日、新生或其他折扣券併用。</p>
+              <Link href="/buy-packages#my-coupons" className="block rounded-xl bg-rose-700 p-3 font-semibold text-white">查看我的優惠券／前往購課使用 →</Link>
+            </div> : <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">已儲存闖關成績，但目前無法確認優惠券發放紀錄，請聯絡老師協助核對，避免重複闖關。</p>}
             <button className="w-full rounded-xl bg-rose-700 p-3 font-semibold text-white" onClick={() => setLetterOpen(v => !v)}>
               {letterOpen ? "收起秘密信件" : "💌 開啟娜婭的秘密信件"}
             </button>
