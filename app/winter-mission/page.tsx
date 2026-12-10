@@ -14,7 +14,7 @@ export default function WinterMissionPage() {
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [letterOpen, setLetterOpen] = useState(false);
+  const [letterRead, setLetterRead] = useState(false);
   const api = useCallback(async (path: string, method = "GET", body?: object) => {
     const current = await auth.currentUser?.getIdToken();
     if (!current) throw new Error("請先登入會員。");
@@ -36,7 +36,7 @@ export default function WinterMissionPage() {
     if (Object.keys(answers).length !== 10 || busy || !window.confirm("每人只能提交一次，確認送出答案嗎？")) return;
     setBusy(true); setError("");
     try { await api("/api/winter-mission", "POST", { answers: Array.from({ length: 10 }, (_, i) => answers[i]) });
-      await refresh(); setLetterOpen(true);
+      await refresh(); setLetterRead(false);
     } catch(e) { setError((e as Error).message); } finally { setBusy(false); }
   }
   const q = mission?.questions[index];
@@ -61,17 +61,24 @@ export default function WinterMissionPage() {
         : mission.completed ? <section className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
             <div className="text-center text-4xl">🎉</div>
             <h2 className="text-center text-2xl font-bold">任務完成！{mission.score} 分</h2>
-            <p className="text-center text-rose-700">恭喜解鎖冬日秘密任務 {mission.reward} 專屬購課優惠！</p>
-            {mission.coupon?.issued ? <div className="space-y-3 rounded-2xl bg-rose-50 p-5 text-center">
-              <p className="font-semibold text-rose-900">{mission.coupon.status === "available" && (!mission.coupon.expiresAtMillis || Date.now() < mission.coupon.expiresAtMillis) ? "🎟️ 優惠券已發放至會員帳號" : "🎟️ 優惠券已發放（請查看目前使用狀態）"}</p>
+            <div className="space-y-4 rounded-2xl bg-amber-50/70 p-5">
+              <div className="text-center">
+                <p className="text-3xl">💌</p>
+                <h3 className="mt-2 text-lg font-bold text-rose-900">娜婭有一封秘密信件要送給你</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">在揭曉專屬優惠之前，先看看老師想對你說的話。</p>
+              </div>
+              <article className="whitespace-pre-line rounded-xl bg-white/85 p-5 leading-8 text-slate-700">{mission.letter}</article>
+              {!letterRead && <button type="button" className="w-full rounded-xl bg-rose-700 p-3 font-semibold text-white"
+                onClick={() => setLetterRead(true)}>💝 我讀完了，查看我的冬日禮物</button>}
+            </div>
+            {letterRead && (mission.coupon?.issued ? <div className="space-y-3 rounded-2xl bg-rose-50 p-5 text-center">
+              <p className="text-sm text-rose-700">🎟️ 你的冬日任務獎勵</p>
+              <p className="text-3xl font-bold text-rose-900">{mission.reward}</p>
+              <p className="font-semibold text-rose-900">{mission.coupon.status === "available" && (!mission.coupon.expiresAtMillis || Date.now() < mission.coupon.expiresAtMillis) ? "優惠券已發放至會員帳號" : "優惠券已發放（請查看目前使用狀態）"}</p>
               {mission.coupon.expiresOn && <p className="text-sm text-rose-800">有效期限：{mission.coupon.expiresOn} 23:59（台灣時間）</p>}
               <p className="text-xs text-slate-600">每筆課卡訂單限使用一張優惠券，不能與生日、新生或其他折扣券併用。</p>
               <Link href="/buy-packages#my-coupons" className="block rounded-xl bg-rose-700 p-3 font-semibold text-white">查看我的優惠券／前往購課使用 →</Link>
-            </div> : <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">已儲存闖關成績，但目前無法確認優惠券發放紀錄，請聯絡老師協助核對，避免重複闖關。</p>}
-            <button className="w-full rounded-xl bg-rose-700 p-3 font-semibold text-white" onClick={() => setLetterOpen(v => !v)}>
-              {letterOpen ? "收起秘密信件" : "💌 開啟娜婭的秘密信件"}
-            </button>
-            {letterOpen && <article className="whitespace-pre-line rounded-2xl bg-rose-50 p-6 leading-8 text-slate-700">{mission.letter}</article>}
+            </div> : <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">已儲存闖關成績，但目前無法確認優惠券發放紀錄，請聯絡老師協助核對，避免重複闖關。</p>)}
           </section>
         : mission.active && q ? <section className="space-y-5 rounded-3xl bg-white p-6 shadow-sm">
             <div className="flex justify-between text-sm text-slate-500"><span>第 {index + 1} / 10 題</span><span>已回答 {Object.keys(answers).length} 題</span></div>
