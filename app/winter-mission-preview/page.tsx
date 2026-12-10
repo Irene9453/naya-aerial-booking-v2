@@ -65,7 +65,7 @@ export default function WinterMissionPreviewPage() {
   const [position, setPosition] = useState(1);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [showLetter, setShowLetter] = useState(false);
+  const [letterRead, setLetterRead] = useState(false);
   const [coupon, setCoupon] = useState<PreviewCoupon | null>(null);
   const [storageReady, setStorageReady] = useState(false);
   const [storageError, setStorageError] = useState("");
@@ -174,18 +174,25 @@ export default function WinterMissionPreviewPage() {
         <h2 className="text-2xl font-bold text-rose-900">秘密任務完成！</h2>
         <p className="text-slate-500">你的闖關成績</p>
         <p className="text-5xl font-bold text-rose-700">{coupon.score} <span className="text-xl text-slate-400">/ 100</span></p>
-        <div className="space-y-3 rounded-2xl bg-rose-50 p-5">
+        <div className="space-y-4 rounded-2xl bg-[#fff9f4] p-5 text-left">
+          <div className="text-center">
+            <p className="text-3xl">💌</p>
+            <h3 className="mt-2 text-lg font-bold text-rose-900">你有一封來自娜婭的秘密信件</h3>
+            <p className="mt-2 text-sm text-slate-600">在揭曉專屬禮物前，先看看老師想對你說的話。</p>
+          </div>
+          <article className="whitespace-pre-line rounded-xl bg-white/85 p-4 text-sm leading-8 text-slate-700">{LETTER}</article>
+          {!letterRead && <button type="button" onClick={() => setLetterRead(true)}
+            className="w-full rounded-xl bg-rose-700 px-4 py-4 font-semibold text-white">
+            💝 我讀完了，開啟我的冬日禮物
+          </button>}
+        </div>
+        {letterRead && <div className="space-y-3 rounded-2xl bg-rose-50 p-5">
           <p className="text-sm font-semibold text-rose-800">🎟️ 已自動發放試玩優惠券</p>
-          <p className="mt-2 text-4xl font-bold text-rose-900">{coupon.reward}</p>
+          <p className="text-4xl font-bold text-rose-900">{coupon.reward}</p>
           <p className="text-sm text-rose-900">有效至 {coupon.expiresOn} 23:59（台灣時間）</p>
           <p className="text-xs leading-6 text-rose-700">測試券已儲存於此瀏覽器；重新整理仍可查看結果。每筆訂單限一張、不能與其他券併用。此券不能在正式會員購課時折抵。</p>
           <Link href="/winter-mission-preview/coupons" className="block rounded-xl bg-rose-700 px-4 py-3 font-semibold text-white">查看「我的測試優惠券」 →</Link>
-        </div>
-        <div className="space-y-4 rounded-2xl bg-[#fff9f4] p-5 text-left">
-          <h3 className="text-center text-lg font-bold text-rose-900">💌 你有一封來自娜婭的秘密信件</h3>
-          <button onClick={() => setShowLetter(v => !v)} className="w-full rounded-xl bg-rose-700 px-4 py-3 font-bold text-white">{showLetter ? "收起秘密信件" : "打開秘密信件"}</button>
-          {showLetter && <article className="whitespace-pre-line text-sm leading-8 text-slate-700">{LETTER}</article>}
-        </div>
+        </div>}
         <p className="rounded-xl bg-slate-50 p-4 text-center text-sm leading-7 text-slate-700">✅ 本次闖關已完成，優惠券已領取。每人只能玩一次，因此不提供重新挑戰功能。</p>
       </section>}
       <footer className="pb-6 text-center text-xs leading-6 text-slate-500">此為獨立網頁試玩版，不需登入。測試券只保留於本瀏覽器，不會讀取或修改會員帳號、課卡、點數、正式抽獎及優惠券資料。<br/>正式活動：2026/12/20–2027/1/5</footer>
