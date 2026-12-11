@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   collection,
   onSnapshot,
@@ -25,6 +26,7 @@ type PurchaseRequestData = {
   couponCode: string;
   paymentMethod: string;
   paymentStatus: string;
+  paymentReceivedAtMillis: number | null;
   status: string;
   createdAt: Timestamp | null;
   reviewedAt: Timestamp | null;
@@ -178,6 +180,7 @@ export default function MyPurchaseRequests({
               couponCode: String(data.couponCode ?? ""),
               paymentMethod: String(data.paymentMethod ?? ""),
               paymentStatus: String(data.paymentStatus ?? ""),
+              paymentReceivedAtMillis: typeof data.paymentReceivedAtMillis === "number" ? data.paymentReceivedAtMillis : null,
               status: String(data.status ?? "pending"),
               createdAt:
                 data.createdAt instanceof Timestamp
@@ -345,6 +348,15 @@ export default function MyPurchaseRequests({
                   </div>
                 )}
 
+                {request.status === "completed" && request.paymentStatus === "confirmed" &&
+                  request.packagePoints > 0 && request.paymentReceivedAtMillis !== null &&
+                  request.paymentReceivedAtMillis >= Date.parse("2026-12-20T00:00:00+08:00") &&
+                  request.paymentReceivedAtMillis < Date.parse("2027-01-06T00:00:00+08:00") && (
+                    <Link href={`/winter-mission/draw?orderId=${encodeURIComponent(request.id)}`}
+                      className="mt-5 block rounded-xl bg-amber-50 p-3 text-center text-sm font-bold text-amber-900 hover:bg-amber-100">
+                      🎁 已確認購課，查看本筆訂單的冬日抽獎資格 →
+                    </Link>
+                  )}
                 {request.status === "completed" && (
                   <p className="mt-5 text-sm font-semibold text-emerald-700">
                     完成時間：
