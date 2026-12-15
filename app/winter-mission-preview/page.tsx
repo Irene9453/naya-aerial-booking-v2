@@ -50,7 +50,7 @@ With love,
 Naya ♡`;
 
 type PreviewCoupon = { score: number; reward: string; issuedAt: string; expiresOn: string };
-const PREVIEW_COUPON_KEY = "naya_winter_mission_coupon_preview_once_2026";
+const PREVIEW_COUPON_KEY = "naya_winter_mission_demo_tab_2026";
 function previewExpiry(now: Date): string {
   const taipei = new Date(now.getTime() + 8 * 3600000);
   const year = taipei.getUTCFullYear(), month = taipei.getUTCMonth(), day = taipei.getUTCDate();
@@ -73,7 +73,7 @@ export default function WinterMissionPreviewPage() {
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(PREVIEW_COUPON_KEY);
+      const stored = window.sessionStorage.getItem(PREVIEW_COUPON_KEY);
       if (stored) {
         const value = JSON.parse(stored) as PreviewCoupon;
         if (typeof value.score === "number" && typeof value.reward === "string" &&
@@ -82,13 +82,13 @@ export default function WinterMissionPreviewPage() {
         }
       }
     } catch {
-      setStorageError("無法使用瀏覽器儲存空間，為避免重複領券，這個裝置目前不能完成試玩。請使用一般瀏覽器開啟。");
+      setStorageError("此瀏覽器無法儲存本次試玩資料，請以一般瀏覽器開啟。");
     } finally { setStorageReady(true); }
   }, []);
   function submitPreview() {
     if (Object.keys(answers).length !== QUESTIONS.length || storageError) return;
     try {
-      const previous = window.localStorage.getItem(PREVIEW_COUPON_KEY);
+      const previous = window.sessionStorage.getItem(PREVIEW_COUPON_KEY);
       if (previous) {
         const record = JSON.parse(previous) as PreviewCoupon;
         setCoupon(record); setStage("result"); return;
@@ -97,10 +97,10 @@ export default function WinterMissionPreviewPage() {
       const record: PreviewCoupon = {
         score, reward, issuedAt: now.toISOString(), expiresOn: previewExpiry(now),
       };
-      window.localStorage.setItem(PREVIEW_COUPON_KEY, JSON.stringify(record));
+      window.sessionStorage.setItem(PREVIEW_COUPON_KEY, JSON.stringify(record));
       setCoupon(record); setStage("result");
     } catch {
-      setStorageError("測試優惠券無法儲存，因此沒有完成本次作答。請確認瀏覽器允許儲存網站資料。");
+      setStorageError("無法暫存測試結果，請確認瀏覽器允許儲存本次分頁的資料。");
     }
   }
   useEffect(() => {
@@ -190,12 +190,12 @@ export default function WinterMissionPreviewPage() {
           <p className="text-sm font-semibold text-rose-800">🎟️ 已自動發放試玩優惠券</p>
           <p className="text-4xl font-bold text-rose-900">{coupon.reward}</p>
           <p className="text-sm text-rose-900">有效至 {coupon.expiresOn} 23:59（台灣時間）</p>
-          <p className="text-xs leading-6 text-rose-700">測試券已儲存於此瀏覽器；重新整理仍可查看結果。每筆訂單限一張、不能與其他券併用。此券不能在正式會員購課時折抵。</p>
+          <p className="text-xs leading-6 text-rose-700">此為單一分頁的試玩紀錄，不代表會員領券資格。正式活動以登入帳號為準，每個會員只能挑戰與領券一次。此測試券不能折抵正式課卡。</p>
           <Link href="/winter-mission-preview/coupons" className="block rounded-xl bg-rose-700 px-4 py-3 font-semibold text-white">查看「我的測試優惠券」 →</Link>
         </div>}
-        <p className="rounded-xl bg-slate-50 p-4 text-center text-sm leading-7 text-slate-700">✅ 本次闖關已完成，優惠券已領取。每人只能玩一次，因此不提供重新挑戰功能。</p>
+        <p className="rounded-xl bg-slate-50 p-4 text-center text-sm leading-7 text-slate-700">✅ 本次試玩已完成。正式活動每個會員帳號只可完成一次；此試玩不會占用會員正式資格。</p>
       </section>}
-      <footer className="pb-6 text-center text-xs leading-6 text-slate-500">此為獨立網頁試玩版，不需登入。測試券只保留於本瀏覽器，不會讀取或修改會員帳號、課卡、點數、正式抽獎及優惠券資料。<br/>正式活動：2026/12/20–2027/1/5</footer>
+      <footer className="pb-6 text-center text-xs leading-6 text-slate-500">此為獨立網頁試玩版，不需登入。測試結果僅暫存在目前分頁，不以瀏覽器限制正式資格，也不會讀取或修改會員帳號、課卡、點數、正式抽獎及優惠券資料。<br/>正式活動：2026/12/20–2027/1/5</footer>
     </div>
   </main>;
 }
