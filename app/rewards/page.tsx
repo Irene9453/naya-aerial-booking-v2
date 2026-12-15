@@ -380,7 +380,7 @@ export default function RewardsPage() {
           </div>
         </article>
 
-        <article className="mt-8 rounded-3xl bg-white p-7 shadow-sm md:p-9">
+        <article id="my-coupons" className="mt-8 scroll-mt-24 rounded-3xl bg-white p-7 shadow-sm md:p-9">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-600">
             My Coupons
           </p>
@@ -400,18 +400,24 @@ export default function RewardsPage() {
               {userCoupons.map((coupon) => (
                 <div
                   key={coupon.id}
-                  className="rounded-2xl border border-sky-100 bg-sky-50 p-5"
+                  className={`rounded-2xl border p-5 ${coupon.source === "winter_mission_quiz" || coupon.source === "winter_mission_draw" ? "border-rose-200 bg-rose-50" : "border-sky-100 bg-sky-50"}`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
+                      {(coupon.source === "winter_mission_quiz" || coupon.source === "winter_mission_draw") && (
+                        <p className="mb-2 text-xs font-bold text-rose-700">🦋 冬日秘密任務專屬優惠券</p>
+                      )}
                       <h3 className="text-lg font-bold text-slate-900">
                         {coupon.name}
                       </h3>
                       <p className="mt-2 text-sm text-slate-700">{couponValidityLabel(coupon)}</p>
 
-                      <p className="mt-2 text-2xl font-bold text-sky-700">
+                      <p className={`mt-2 text-2xl font-bold ${coupon.source === "winter_mission_quiz" || coupon.source === "winter_mission_draw" ? "text-rose-800" : "text-sky-700"}`}>
                         {couponDiscountLabel(coupon)}
                       </p>
+                      {(coupon.source === "winter_mission_quiz" || coupon.source === "winter_mission_draw") && (
+                        <p className="mt-2 text-xs text-rose-700">僅限購買課卡，每筆訂單限一張、不能與其他優惠併用。</p>
+                      )}
                     </div>
 
                     <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-sky-700">
