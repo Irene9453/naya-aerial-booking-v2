@@ -112,7 +112,7 @@ export default function WinterMissionPreviewPage() {
   }, []);
   useEffect(() => {
     if (stage !== "discover" || reducedMotion) return;
-    const timer = window.setInterval(() => setPosition(p => (p + 1 + Math.floor(Math.random() * 3)) % 4), 6500);
+    const timer = window.setInterval(() => setPosition(p => (p + 1 + Math.floor(Math.random() * 3)) % 4), 3000);
     return () => window.clearInterval(timer);
   }, [stage, reducedMotion]);
 
@@ -139,7 +139,7 @@ export default function WinterMissionPreviewPage() {
         <p className="text-center text-sm leading-7 text-slate-600">Psst... 聽說這個冬天，娜婭在這裡藏了一個秘密。<br/>找找畫面裡漂浮的蝴蝶泡泡吧！</p>
         <button aria-label="點擊蝴蝶泡泡，發現秘密任務" onClick={() => setStage("intro")}
           className="absolute flex h-[86px] w-[86px] flex-col items-center justify-center rounded-full border border-white/90 bg-gradient-to-br from-sky-100/95 via-white to-pink-200/95 text-rose-800 shadow-[0_4px_35px_rgba(198,116,159,.32)] ring-2 ring-white/80 focus-visible:outline-2 focus-visible:outline-rose-600"
-          style={{ ...positions[position], transition: reducedMotion ? "none" : "top 4s ease-in-out, right 4s ease-in-out" }}>
+          style={{ ...positions[position], transition: reducedMotion ? "none" : "top 2.2s ease-in-out, right 2.2s ease-in-out" }}>
           <span className="text-4xl">🦋</span><span className="text-[11px] font-bold">點我看看</span>
         </button>
         <p className="absolute bottom-5 left-0 right-0 text-center text-xs text-slate-400">泡泡會慢慢移動，點一下就能開啟彩蛋</p>
