@@ -47,7 +47,7 @@ export default function WinterMissionBubble({ isAdmin = false }: { isAdmin?: boo
         const choices = SAFE_POSITIONS.filter(p => p.top !== prev.top);
         return choices[Math.floor(Math.random() * choices.length)];
       });
-    }, 8000);
+    }, 3000);
     return () => window.clearInterval(timer);
   }, [visible, paused, reducedMotion]);
 
@@ -65,7 +65,7 @@ export default function WinterMissionBubble({ isAdmin = false }: { isAdmin?: boo
       style={{
         top: `${position.top}vh`,
         right: `${position.right}px`,
-        transition: reducedMotion ? "none" : "top 4.5s ease-in-out, right 4.5s ease-in-out",
+        transition: reducedMotion ? "none" : "top 2.2s ease-in-out, right 2.2s ease-in-out",
       }}
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
