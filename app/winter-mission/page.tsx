@@ -77,7 +77,8 @@ export default function WinterMissionPage() {
               <p className="font-semibold text-rose-900">{mission.coupon.status === "available" && (!mission.coupon.expiresAtMillis || Date.now() < mission.coupon.expiresAtMillis) ? "優惠券已發放至會員帳號" : "優惠券已發放（請查看目前使用狀態）"}</p>
               {mission.coupon.expiresOn && <p className="text-sm text-rose-800">有效期限：{mission.coupon.expiresOn} 23:59（台灣時間）</p>}
               <p className="text-xs text-slate-600">每筆課卡訂單限使用一張優惠券，不能與生日、新生或其他折扣券併用。</p>
-              <Link href="/buy-packages#my-coupons" className="block rounded-xl bg-rose-700 p-3 font-semibold text-white">查看我的優惠券／前往購課使用 →</Link>
+              <Link href="/rewards#my-coupons" className="block rounded-xl bg-rose-700 p-3 font-semibold text-white">查看會員帳號「我的優惠券」 →</Link>
+              <Link href="/buy-packages" className="block rounded-xl border border-rose-200 p-3 text-center text-sm font-semibold text-rose-800">前往購課使用優惠券</Link>
             </div> : <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">已儲存闖關成績，但目前無法確認優惠券發放紀錄，請聯絡老師協助核對，避免重複闖關。</p>)}
           </section>
         : mission.active && q ? <section className="space-y-5 rounded-3xl bg-white p-6 shadow-sm">
