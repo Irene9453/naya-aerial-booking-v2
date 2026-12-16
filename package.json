@@ -4,9 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-   "build": "next build --webpack",
+    "build": "npm run test:winter && next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:winter": "node --test tests/winter-mission.test.cjs"
   },
   "dependencies": {
     "firebase": "^12.17.0",

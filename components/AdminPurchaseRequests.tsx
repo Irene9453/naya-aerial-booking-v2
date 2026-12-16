@@ -11,6 +11,7 @@ import {
   where,
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import WinterMissionRefundRecorder from "@/components/WinterMissionRefundRecorder";
 import {
   completePurchaseRequest,
   rejectPurchaseRequest,
@@ -502,6 +503,8 @@ export default function AdminPurchaseRequests() {
           </div>
         </div>
       </div>
+
+      <WinterMissionRefundRecorder />
 
       {message && (
         <p className="mt-5 rounded-xl bg-sky-50 px-4 py-3 text-sm leading-6 text-sky-700">

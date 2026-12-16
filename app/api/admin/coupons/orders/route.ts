@@ -27,6 +27,7 @@ export async function POST(request: NextRequest) {
       const birthdayUsageRef = coupon.source === "automatic_birthday" ? adminDb.collection("birthdayCouponUsage").doc(`${order.userId}_${coupon.birthdayYear}`) : null;
       const birthdayUsage = birthdayUsageRef ? await tx.get(birthdayUsageRef) : null;
       if (birthdayUsageRef && (!birthdayUsage?.exists || birthdayUsage.data()?.requestId !== input.requestId || birthdayUsage.data()?.status !== "reserved")) throw new CouponApiError("生日優惠保留紀錄不一致。");
+      if (coupon.winterRefundReviewRequired === true && input.action !== "reject") throw new CouponApiError("此券的原始活動訂單已退款，請人工核對，不可使用此優惠券。", 409);
       if (input.action === "update_payment") {
         if (order.paymentMethod !== "transfer" || !/^\d{5}$/.test(input.transferLastFive ?? "") || typeof input.reason !== "string" || input.reason.trim().length < 2 || input.reason.length > 500) throw new CouponApiError("請輸入正確末五碼與更正原因。");
         tx.update(orderRef, { transferLastFive: input.transferLastFive, paymentCorrectedBy: adminId, paymentCorrectedAt: FieldValue.serverTimestamp() });
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
       if (input.action === "reject") {
         const expires = couponDeadline(coupon);
         if (birthdayUsageRef) tx.update(birthdayUsageRef, { status: "released", requestId: null });
-        tx.update(couponRef, { status: expires !== undefined && expires !== null && expires <= Date.now() ? "expired" : "available", purchaseRequestId: null, reservedAtMillis: null });
+        tx.update(couponRef, { status: coupon.winterRefundReviewRequired === true ? "revoked" : expires !== undefined && expires !== null && expires <= Date.now() ? "expired" : "available", purchaseRequestId: null, reservedAtMillis: null, ...(coupon.winterRefundReviewRequired === true ? { revokedAt: FieldValue.serverTimestamp(), revokedBy: adminId, revocationReason: "winter_purchase_refunded" } : {}) });
         tx.update(orderRef, { status: "rejected", rejectionReason: String(input.reason ?? "").slice(0, 500), reviewedBy: adminId, reviewedAt: FieldValue.serverTimestamp() });
         return { requestId: input.requestId, rejected: true };
       }
