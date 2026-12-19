@@ -326,25 +326,13 @@ const hasBirthdayBenefit =
   isNewStudent,
   selectedPackage,
 ]);
-  // 生日當月且尚未使用時，自動選取生日優惠。
+  // 有且只有一張可用優惠券時，先替會員選好；多張優惠維持單選讓會員自行選擇。
+  // 保留「不使用優惠」及切換其他優惠券的選項。
   useEffect(() => {
-    const birthdayCouponId = `birthday_${currentTaipeiYear}`;
-
-    if (
-      hasBirthdayBenefit &&
-      selectedPackage &&
-      selectedCouponId === "" &&
-      selectableCoupons.some((coupon) => coupon.id === birthdayCouponId)
-    ) {
-      setSelectedCouponId(birthdayCouponId);
+    if (selectedPackage && selectedCouponId === "" && selectableCoupons.length === 1) {
+      setSelectedCouponId(selectableCoupons[0].id);
     }
-  }, [
-    hasBirthdayBenefit,
-    selectedPackage,
-    selectedCouponId,
-    selectableCoupons,
-    currentTaipeiYear,
-  ]);
+  }, [selectedPackage, selectedCouponId, selectableCoupons]);
 
   const selectedCoupon =
     selectableCoupons.find(
