@@ -149,6 +149,17 @@ export default function WinterMissionPreviewPage() {
         <h2 className="text-2xl font-bold text-rose-900">你發現娜婭的秘密了！</h2>
         <p className="leading-8 text-slate-600">這裡藏著 10 道小關卡、專屬購課優惠，還有一封老師想對你說的信。你真的了解娜婭嗎？</p>
         <p className="text-sm text-rose-700">10 題・每題 10 分・正式活動一人限挑戰一次</p>
+        <div className="rounded-2xl border border-rose-100 bg-rose-50/50 p-4 text-left">
+          <h3 className="mb-2 text-center font-bold text-rose-900">🎟️ 答對幾題，拿幾折？</h3>
+          <div className="space-y-1 text-sm text-slate-700">
+            <p>0–5 題（0–50 分）：9 折</p>
+            <p>6–7 題（60–70 分）：85 折</p>
+            <p>8 題（80 分）：8 折</p>
+            <p>9 題（90 分）：7 折</p>
+            <p className="font-bold text-rose-900">10 題（100 分）：65 折 🎉</p>
+          </div>
+          <p className="mt-3 text-xs leading-6 text-slate-600">正式活動每個會員帳號限參加一次，優惠券發放後六個月內可在會員結帳時使用；此頁僅提供試玩，不會發放正式券。</p>
+        </div>
         <button onClick={() => setStage("quiz")} className="w-full rounded-2xl bg-rose-700 px-5 py-4 font-bold text-white hover:bg-rose-800">🦋 開始秘密任務</button>
       </section>}
       {storageReady && stage === "quiz" && <section className="space-y-5 rounded-[30px] bg-white p-6 shadow-sm sm:p-8">
