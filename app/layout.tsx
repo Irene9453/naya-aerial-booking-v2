@@ -3,6 +3,7 @@ import "./globals.css";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import WinterMissionBubble from "../components/WinterMissionBubble";
 
 export const metadata: Metadata = {
   title: "Naya Aerial",
@@ -23,6 +24,7 @@ export default function RootLayout({
           {children}
         </main>
 
+        <WinterMissionBubble />
         <Footer />
       </body>
     </html>
