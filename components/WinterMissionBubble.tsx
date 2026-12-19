@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+import { usePathname } from "next/navigation";
+import { auth, db } from "@/lib/firebase";
 
 type BubblePosition = { top: number; right: number };
 const START = Date.parse("2026-12-20T00:00:00+08:00");
@@ -16,29 +20,62 @@ const SAFE_POSITIONS: BubblePosition[] = [
   { top: 66, right: 32 },
 ];
 
-export default function WinterMissionBubble({ isAdmin = false }: { isAdmin?: boolean }) {
+export default function WinterMissionBubble() {
+  const pathname = usePathname();
+  const [isAdmin, setIsAdmin] = useState(false);
   const [visible, setVisible] = useState(false);
   const [position, setPosition] = useState<BubblePosition>(SAFE_POSITIONS[1]);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [preview, setPreview] = useState(false);
 
+  // A single bubble lives in the shared layout. Check admin status only to offer prelaunch preview.
   useEffect(() => {
-    const now = Date.now();
-    const active = now >= START && now < END;
-    const adminPreview = isAdmin && now < START;
-    setPreview(adminPreview);
-    try {
-      setVisible((active || adminPreview) && sessionStorage.getItem(DISMISS_KEY) !== "yes");
-    } catch {
-      setVisible(active || adminPreview);
-    }
+    let cancelled = false;
+    const unsubscribe = onAuthStateChanged(auth, async user => {
+      setIsAdmin(false);
+      if (!user) return;
+      try {
+        const profile = await getDoc(doc(db, "users", user.uid));
+        if (!cancelled) setIsAdmin(profile.data()?.role === "admin");
+      } catch {
+        if (!cancelled) setIsAdmin(false);
+      }
+    });
+    return () => { cancelled = true; unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(media.matches);
     const onPreferenceChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
     media.addEventListener("change", onPreferenceChange);
     return () => media.removeEventListener("change", onPreferenceChange);
-  }, [isAdmin]);
+  }, []);
+
+  useEffect(() => {
+    // Hide within the event and sign-in flows so a floating button never covers their controls.
+    const excluded = pathname === "/winter-mission" || pathname.startsWith("/winter-mission/") ||
+      pathname.startsWith("/winter-mission-preview") ||
+      pathname === "/login" || pathname === "/register" || pathname.startsWith("/admin");
+    if (excluded) { setVisible(false); setPreview(false); return; }
+
+    let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
+    const updateVisibility = () => {
+      const now = Date.now();
+      const active = now >= START && now < END;
+      const adminPreview = isAdmin && now < START;
+      setPreview(adminPreview);
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem(DISMISS_KEY) === "yes"; } catch { /* storage denied */ }
+      setVisible(!dismissed && (active || adminPreview));
+      // Existing open tabs automatically activate at midnight without a refresh.
+      const upcoming = now < START ? START : now < END ? END : null;
+      if (upcoming !== null) deadlineTimer = setTimeout(updateVisibility, Math.max(10, upcoming - now + 20));
+    };
+    updateVisibility();
+    return () => { if (deadlineTimer) clearTimeout(deadlineTimer); };
+  }, [pathname, isAdmin]);
 
   useEffect(() => {
     if (!visible || paused || reducedMotion) return;
