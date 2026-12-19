@@ -28,7 +28,6 @@ import SpecialLeaveBalance from "@/components/SpecialLeaveBalance";
 import MemberAerialJourney from "@/components/MemberAerialJourney";
 import LegacyMemberClaim from "@/components/LegacyMemberClaim";
 import MemberTrialVouchers from "@/components/MemberTrialVouchers";
-import WinterMissionBubble from "@/components/WinterMissionBubble";
 
 type MemberData = {
   name: string;
@@ -1001,7 +1000,7 @@ const historyBookings = bookings
             {message}
           </p>
         )}
-<WinterMissionBubble isAdmin={member.role === "admin"} />
+
 {member.role === "admin" && (
   <div className="mt-8 rounded-3xl border border-orange-100 bg-orange-50 p-7">
     <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700">
