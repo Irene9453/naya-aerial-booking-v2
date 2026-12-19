@@ -50,6 +50,23 @@ export default function WinterMissionPage() {
         <p className="mt-2 text-sm text-slate-600">2026/12/20–2027/1/5 闖關，每位會員限挑戰一次</p>
         <p className="mt-1 text-sm text-slate-600">每題 10 分・完成即可收到老師的秘密信件 💌</p>
       </header>
+      <section className="rounded-3xl border border-rose-100 bg-white p-6 shadow-sm">
+        <h2 className="text-center text-lg font-bold text-rose-900">🎟️ 闖關成績與優惠獎勵</h2>
+        <p className="mt-2 text-center text-sm leading-6 text-slate-600">每題 10 分，答對越多題，獲得的購課折扣越多；完成任務就有獎勵。</p>
+        <div className="mt-4 overflow-hidden rounded-2xl border border-rose-100">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-rose-50 text-rose-900"><tr><th className="px-3 py-3">答對題數</th><th className="px-3 py-3">分數</th><th className="px-3 py-3">可得優惠</th></tr></thead>
+            <tbody className="divide-y divide-rose-100 text-slate-700">
+              <tr><td className="px-3 py-3">0–5 題</td><td className="px-3 py-3">0–50 分</td><td className="px-3 py-3">9 折</td></tr>
+              <tr><td className="px-3 py-3">6–7 題</td><td className="px-3 py-3">60–70 分</td><td className="px-3 py-3">85 折</td></tr>
+              <tr><td className="px-3 py-3">8 題</td><td className="px-3 py-3">80 分</td><td className="px-3 py-3">8 折</td></tr>
+              <tr><td className="px-3 py-3">9 題</td><td className="px-3 py-3">90 分</td><td className="px-3 py-3">7 折</td></tr>
+              <tr className="bg-amber-50 font-bold text-rose-900"><td className="px-3 py-3">10 題</td><td className="px-3 py-3">100 分</td><td className="px-3 py-3">65 折</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs leading-6 text-slate-500">每個會員帳號限闖關、領券一次；優惠券自動加入會員帳號「我的優惠券」，自發放日起有效六個月。每筆課卡訂單限使用一張，不得與其他優惠併用。</p>
+      </section>
       {error && <div role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{error}</div>}
       {authChecking ? <div className="rounded-xl bg-white p-5">正在確認會員登入狀態…</div> : !token ? <section className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
           <h2 className="text-xl font-bold text-rose-800">🔒 僅限已登入會員參加</h2>
