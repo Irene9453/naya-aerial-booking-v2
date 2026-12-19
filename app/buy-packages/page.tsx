@@ -64,6 +64,7 @@ export default function BuyPackagesPage() {
 
   const [selectedCouponId, setSelectedCouponId] =
     useState("");
+  const [couponSelectionTouched, setCouponSelectionTouched] = useState(false);
 
   const [isNewStudent, setIsNewStudent] =
     useState(false);
@@ -329,10 +330,10 @@ const hasBirthdayBenefit =
   // 有且只有一張可用優惠券時，先替會員選好；多張優惠維持單選讓會員自行選擇。
   // 保留「不使用優惠」及切換其他優惠券的選項。
   useEffect(() => {
-    if (selectedPackage && selectedCouponId === "" && selectableCoupons.length === 1) {
+    if (selectedPackage && !couponSelectionTouched && selectedCouponId === "" && selectableCoupons.length === 1) {
       setSelectedCouponId(selectableCoupons[0].id);
     }
-  }, [selectedPackage, selectedCouponId, selectableCoupons]);
+  }, [selectedPackage, selectedCouponId, selectableCoupons, couponSelectionTouched]);
 
   const selectedCoupon =
     selectableCoupons.find(
@@ -460,6 +461,7 @@ const hasBirthdayBenefit =
 
       setSelectedPackageId("");
       setSelectedCouponId("");
+      setCouponSelectionTouched(false);
       setPaymentMethod("transfer");
       setTransferLastFive("");
     } catch (error: unknown) {
@@ -525,6 +527,7 @@ const hasBirthdayBenefit =
                     setMessage("");
                     setSelectedPackageId(item.id);
                     setSelectedCouponId("");
+                    setCouponSelectionTouched(false);
                   }}
                   className={`flex flex-col rounded-3xl border p-7 text-left shadow-sm transition ${
                     isSelected
@@ -655,7 +658,7 @@ const hasBirthdayBenefit =
                         selectedCouponId === ""
                       }
                       onChange={() =>
-                        setSelectedCouponId("")
+                        { setSelectedCouponId(""); setCouponSelectionTouched(true); }
                       }
                     />
 
@@ -684,11 +687,7 @@ const hasBirthdayBenefit =
                               selectedCouponId ===
                               coupon.id
                             }
-                            onChange={() =>
-                              setSelectedCouponId(
-                                coupon.id
-                              )
-                            }
+                            onChange={() => { setSelectedCouponId(coupon.id); setCouponSelectionTouched(true); }}
                           />
 
                           <div>
