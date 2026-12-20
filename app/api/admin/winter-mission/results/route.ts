@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
         coupon?.source === "winter_mission_quiz" && coupon?.discountType === "percentage";
       const recordedStatus = issued && couponStatuses.has(coupon?.status) ? String(coupon?.status) : "unknown";
       const status = recordedStatus === "available" && Number.isSafeInteger(coupon?.expiresAtMillis) &&
-        coupon.expiresAtMillis <= Date.now() ? "expired" : recordedStatus;
+        Number(coupon?.expiresAtMillis) <= Date.now() ? "expired" : recordedStatus;
       return {
         userId: uid,
         studentName: asText(profile?.name) || asText(profile?.displayName) ||
