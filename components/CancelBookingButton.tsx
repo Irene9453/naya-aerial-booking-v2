@@ -96,7 +96,7 @@ export default function CancelBookingButton({
       setShowCancelConfirmation(false);
 
       setMessage(
-        `取消成功，已退回 ${result.refundedPoints} 點。目前剩餘 ${result.newPointBalance} 點。`
+        result.winterRewardRefunded ? "取消成功！冬日免費課程獎勵已依有效期限恢復或到期，不會增加會員點數。" : `取消成功，已退回 ${result.refundedPoints} 點。目前剩餘 ${result.newPointBalance} 點。`
       );
     } catch (error: unknown) {
       console.error(error);
