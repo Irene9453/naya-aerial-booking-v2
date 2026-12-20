@@ -107,6 +107,13 @@ export async function POST(request: NextRequest) {
         if (isTrialVoucher && (typeof trialVoucherId !== "string" || trialVoucherId.includes("/") || !trialVoucherId)) {
           throw new Error("體驗券預約資料不正確");
         }
+        const isWinterReward = bookingSnap.data()?.paymentType === "winter_course_reward";
+        const winterRewardId = bookingSnap.data()?.winterRewardId;
+        if (isWinterReward && (typeof winterRewardId !== "string" || !winterRewardId.startsWith("winter_draw_") || winterRewardId.includes("/"))) {
+          throw new Error("冬日免費課程獎勵資料不正確");
+        }
+        const winterRewardRef = isWinterReward ? adminDb.collection("winterMissionCourseRewards").doc(winterRewardId) : null;
+        const winterRewardSnap = winterRewardRef ? await tx.get(winterRewardRef) : null;
         const voucherRef = isTrialVoucher ? adminDb.collection("trialVouchers").doc(trialVoucherId) : null;
         const voucherSnap = voucherRef ? await tx.get(voucherRef) : null;
 
@@ -164,7 +171,7 @@ export async function POST(request: NextRequest) {
 
         if (
           !Number.isSafeInteger(pointsUsed) ||
-          (isTrialVoucher ? pointsUsed !== 0 : pointsUsed <= 0) ||
+          ((isTrialVoucher || isWinterReward) ? pointsUsed !== 0 : pointsUsed <= 0) ||
           !Number.isSafeInteger(currentPoints) || currentPoints < 0
         ) {
           throw new Error("預約點數資料不正確");
@@ -184,6 +191,15 @@ export async function POST(request: NextRequest) {
           trialVoucherId !== `new_student_${userId}_${bookingData.trialOfferId}`
         )) throw new Error("體驗券狀態不正確，無法退還");
 
+        if (isWinterReward && (
+          !winterRewardSnap?.exists ||
+          winterRewardSnap.data()?.userId !== userId ||
+          winterRewardSnap.data()?.bookingId !== bookingId ||
+          winterRewardSnap.data()?.status !== "redeemed" ||
+          winterRewardSnap.data()?.classId !== classId ||
+          !Number.isSafeInteger(winterRewardSnap.data()?.expiresAtMillis)
+        )) throw new Error("冬日免費課程獎勵狀態不正確，請聯絡老師");
+
         const newPointBalance = currentPoints + pointsUsed;
 
         const newBookedCount = bookedCount - 1;
@@ -198,6 +214,13 @@ export async function POST(request: NextRequest) {
 
         if (voucherRef) {
           tx.update(voucherRef, { status: "available", quantity: 1, bookingId: null, usedAt: null, refundedAt: FieldValue.serverTimestamp() });
+        } else if (winterRewardRef) {
+          const expired = winterRewardSnap!.data()!.expiresAtMillis <= Date.now();
+          tx.update(winterRewardRef, {
+            status: expired ? "expired" : "available",
+            bookingId: null, classId: null, redeemedAt: null,
+            cancelledAt: FieldValue.serverTimestamp(),
+          });
         } else {
           tx.update(userRef, { points: newPointBalance });
         }
@@ -211,6 +234,7 @@ export async function POST(request: NextRequest) {
           cancelledAt: FieldValue.serverTimestamp(),
           pointsRefunded: pointsUsed,
           trialVoucherRefunded: isTrialVoucher,
+          winterRewardRefunded: isWinterReward,
         });
 
         tx.create(refundRef, {
@@ -221,7 +245,7 @@ export async function POST(request: NextRequest) {
             bookingData.courseName ?? ""
           ),
           classStartTime: classData.startTime,
-          type: isTrialVoucher ? "trial_voucher_cancellation_refund" : "cancellation_refund",
+          type: isWinterReward ? "winter_reward_cancellation" : isTrialVoucher ? "trial_voucher_cancellation_refund" : "cancellation_refund",
           trialVoucherId: isTrialVoucher ? trialVoucherId : null,
           amount: pointsUsed,
           balanceAfter: newPointBalance,
@@ -234,7 +258,7 @@ export async function POST(request: NextRequest) {
           title: "預約已取消",
           body: `已取消 ${String(
             bookingData.courseName ?? ""
-          )}，${isTrialVoucher ? "體驗券已退回" : `並退回 ${pointsUsed} 點`}`,
+          )}，${isWinterReward ? "冬日獎勵已依有效期限恢復使用資格" : isTrialVoucher ? "體驗券已退回" : `並退回 ${pointsUsed} 點`}`,
           classId,
           bookingId,
           courseName: String(
@@ -248,6 +272,7 @@ export async function POST(request: NextRequest) {
         return {
           refundedPoints: pointsUsed,
           trialVoucherRefunded: isTrialVoucher,
+          winterRewardRefunded: isWinterReward,
           newPointBalance,
           cancellationDeadline:
             cancellationDeadline.toISOString(),
@@ -374,6 +399,8 @@ for (const waitlistDoc of waitingDocs.slice(i, i + 200)) {
       "體驗券預約資料不正確",
       "體驗券狀態不正確，無法退還",
       "課程預約人數資料異常",
+      "冬日免費課程獎勵資料不正確",
+      "冬日免費課程獎勵狀態不正確，請聯絡老師",
     ];
 
     return NextResponse.json(
