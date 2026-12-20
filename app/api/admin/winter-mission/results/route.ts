@@ -28,7 +28,9 @@ export async function GET(request: NextRequest) {
       // A score doesn't establish that a coupon was actually issued: check the entitlement.
       const issued = couponSnapshot.exists && coupon?.userId === uid &&
         coupon?.source === "winter_mission_quiz" && coupon?.discountType === "percentage";
-      const status = issued && couponStatuses.has(coupon?.status) ? String(coupon?.status) : "unknown";
+      const recordedStatus = issued && couponStatuses.has(coupon?.status) ? String(coupon?.status) : "unknown";
+      const status = recordedStatus === "available" && Number.isSafeInteger(coupon?.expiresAtMillis) &&
+        coupon.expiresAtMillis <= Date.now() ? "expired" : recordedStatus;
       return {
         userId: uid,
         studentName: asText(profile?.name) || asText(profile?.displayName) ||
