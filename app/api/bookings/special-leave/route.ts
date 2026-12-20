@@ -192,6 +192,12 @@ export async function POST(request: NextRequest) {
           );
         }
 
+        // A free reward has no points to return. Use the dedicated cancellation/reissue
+        // workflow instead of consuming a special-leave entitlement.
+        if (bookingData.paymentType === "winter_course_reward") {
+          throw new Error("冬日免費課程請聯絡老師處理特殊請假，避免獎勵及點數異常。");
+        }
+
         if (bookingData.status !== "booked") {
           throw new Error(
             "此預約目前無法使用特殊請假"

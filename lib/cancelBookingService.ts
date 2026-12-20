@@ -55,6 +55,7 @@ export async function cancelBooking({
 
   return {
     refundedPoints: data.refundedPoints as number,
+    winterRewardRefunded: data.winterRewardRefunded === true,
     newPointBalance: data.newPointBalance as number,
     cancellationDeadline: new Date(
       data.cancellationDeadline
