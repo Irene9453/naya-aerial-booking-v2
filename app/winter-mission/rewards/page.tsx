@@ -11,13 +11,11 @@ type Reward = { id: string; name: string; prizeKey: "aerial" | "spin" | "private
 const labels: Record<Reward["status"], string> = {
   available: "可使用", redeemed: "已兌換", revoked: "已失效", expired: "已過期", unavailable: "暫不可使用",
 };
-const enabled = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === "true" &&
-  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === "demo-naya-aerial";
 const taipeiTime = new Intl.DateTimeFormat("zh-TW", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Taipei" });
 
 export default function WinterRewardPage() {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(enabled);
+  const [loading, setLoading] = useState(true);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -34,7 +32,6 @@ export default function WinterRewardPage() {
   }
 
   useEffect(() => {
-    if (!enabled) return;
     let pending: AbortController | undefined;
     const unsubscribe = onAuthStateChanged(auth, member => {
       pending?.abort();
@@ -73,8 +70,7 @@ export default function WinterRewardPage() {
   return <main className="mx-auto max-w-2xl space-y-4 px-4 py-10 text-slate-800">
     <Link href="/winter-mission/draw" className="text-sm text-rose-700 underline">← 返回購課抽獎</Link>
     <h1 className="text-2xl font-bold">冬日免費課獎勵</h1>
-    {!enabled ? <p>課程兌換目前只在隔離測試環境開放。</p> :
-      loading ? <p role="status">正在讀取會員獎勵…</p> :
+    {loading ? <p role="status">正在讀取會員獎勵…</p> :
       !user ? <p>請先登入會員，再查看獎勵。</p> :
       !rewards.length && !error ? <p>目前沒有免費課程獎勵。</p> : null}
     {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">{error}</p>}
@@ -83,7 +79,7 @@ export default function WinterRewardPage() {
       <h2 className="font-semibold">{reward.name}</h2>
       <p className="text-sm">{labels[reward.status]}{reward.expiresOn && `｜有效至 ${reward.expiresOn}（台灣時間）`}</p>
       {reward.status === "available" && (reward.prizeKey === "private" ?
-        <p className="text-sm">一對一課程請聯絡老師安排時段，不會在此自動預約。</p> :
+        <p className="text-sm">請聯絡老師安排免費一對一課程。上課完成後由老師在管理後台核銷；不會扣除任何課卡點數。</p> :
         reward.classes.length ? <ul className="space-y-2">
           {reward.classes.map(cls => <li key={cls.id}>
             <button type="button" disabled={Boolean(busy)} onClick={() => void redeem(reward, cls)}
