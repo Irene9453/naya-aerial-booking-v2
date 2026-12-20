@@ -380,6 +380,11 @@ allowMonthlyBooking: Boolean(
 
 {/* 優惠管理 */}
 <AdminSection title="優惠券管理"><AdminCouponManager /></AdminSection>
+      <div className="my-4">
+        <Link href="/admin/winter-rewards" className="inline-flex rounded-xl bg-rose-700 px-5 py-3 font-semibold text-white">
+          🦋 冬日一對一獎勵核銷與查詢
+        </Link>
+      </div>
       <AdminSection title="🎂 生日優惠通知" description="通知本月未使用生日 7 折的學生，一年只通知一次"><AdminBirthdayBenefitNotify /></AdminSection>
       <AdminSection title="優惠券期限管理"><AdminCouponValidityManager /></AdminSection>
       <AdminSection title="管理員贈券"><AdminCouponGiftManager /></AdminSection>
