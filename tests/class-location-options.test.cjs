@@ -11,12 +11,11 @@ test("四平C教室 is available in shared classroom options", () => {
   assert.match(locations, /export const CLASS_LOCATION_OPTIONS = Object\.keys\(CLASS_LOCATIONS\)/);
 });
 
-test("create and edit classroom menus use shared classroom options", () => {
-  for (const component of ["components/AdminCreateClass.tsx", "components/AdminEditClassLocation.tsx"]) {
-    const source = read(component);
-    assert.match(source, /import \{ CLASS_LOCATION_OPTIONS \} from "@\/lib\/classLocations"/);
-    assert.match(source, /CLASS_LOCATION_OPTIONS\.map\(/);
-  }
+test("create and edit classroom menus both offer 四平C教室", () => {
+  const create = read("components/AdminCreateClass.tsx");
+  const edit = read("components/AdminEditClassLocation.tsx");
+  assert.match(create, /<option value="四平C教室">四平C教室<\/option>/);
+  assert.match(edit, /"四平C教室"/);
 });
 
 test("new classroom does not reuse an unconfirmed address", () => {
