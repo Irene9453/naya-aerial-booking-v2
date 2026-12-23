@@ -11,6 +11,7 @@ import {
   where,
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { CLASS_LOCATION_OPTIONS } from "@/lib/classLocations";
 
 import { oneHourLater, classScheduleDates, selectedClassName } from "@/lib/classScheduleDefaults";
 import { classifyMatchingClasses } from "@/lib/classDuplicateGuard";
@@ -675,9 +676,9 @@ export default function AdminCreateClass() {
                   className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-sky-500"
                 >
                   <option value="">請選擇上課地點</option>
-                  <option value="中山國小">中山國小</option>
-                  <option value="松江南京｜A 教室">松江南京｜A 教室</option>
-                  <option value="松江南京｜B 教室">松江南京｜B 教室</option>
+                  {CLASS_LOCATION_OPTIONS.map((item) => (
+                    <option key={item} value={item}>{item}</option>
+                  ))}
                 </select>
               </div>
 
