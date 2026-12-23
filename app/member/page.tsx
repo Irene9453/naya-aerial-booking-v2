@@ -593,14 +593,18 @@ const historyBookings = bookings
   我的紅利與優惠券
 </Link>
 
-  {process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === "true" && (
-    <Link
-      href="/winter-mission/rewards"
-      className="mt-2 inline-block rounded-xl border border-amber-300 bg-white px-6 py-3 font-semibold text-amber-800 hover:bg-amber-50"
-    >
-      冬日免費課獎勵（測試）
-    </Link>
-  )}
+  <Link
+    href="/winter-mission/draw"
+    className="mt-2 inline-block rounded-xl border border-amber-300 bg-white px-6 py-3 font-semibold text-amber-800 hover:bg-amber-50"
+  >
+    🎁 冬日購課抽獎
+  </Link>
+  <Link
+    href="/winter-mission/rewards"
+    className="mt-2 inline-block rounded-xl border border-amber-300 bg-white px-6 py-3 font-semibold text-amber-800 hover:bg-amber-50"
+  >
+    查看我的冬日免費課獎勵
+  </Link>
 
 </div>
             <p className="mt-2 text-sm text-slate-500">
