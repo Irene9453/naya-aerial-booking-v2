@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
         email: text(user?.email),
         packageName: text(purchase?.packageName) || "課卡",
         paymentReceivedAtMillis: Number.isSafeInteger(purchase?.paymentReceivedAtMillis)
-          ? Number(purchase.paymentReceivedAtMillis) : null,
+          ? Number(purchase?.paymentReceivedAtMillis) : null,
         drawnAtMillis: entry.createdAt?.toMillis?.() ??
           (Number.isSafeInteger(entry.drawnAtMillis) ? entry.drawnAtMillis : null),
         prizeName: text(entry.prizeName) || prize?.name || "未知獎項",
