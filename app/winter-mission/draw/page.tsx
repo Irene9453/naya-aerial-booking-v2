@@ -74,13 +74,13 @@ export default function WinterPurchaseDrawPage() {
       </header>
       <section className="rounded-3xl border border-amber-100 bg-white p-5 shadow-sm">
         <h2 className="text-center text-lg font-bold text-rose-900">🎀 每抽必中・冬日驚喜獎項</h2>
-        <p className="mt-1 text-center text-xs text-slate-500">獎項機率固定，抽獎時由伺服器決定；每一筆成功付款訂單限抽一次。</p>
+        <p className="mt-1 text-center text-xs text-slate-500">每一筆符合資格且成功付款的課卡訂單限抽一次，每抽必中。</p>
         <ul className="mt-4 space-y-2 text-sm text-slate-700">
-          <li className="flex justify-between gap-3"><span>頭獎・免費空瑜一對一課程</span><strong>1%</strong></li>
-          <li className="flex justify-between gap-3"><span>二獎・免費旋轉課程一堂</span><strong>4%</strong></li>
-          <li className="flex justify-between gap-3"><span>三獎・免費空瑜課程一堂</span><strong>10%</strong></li>
-          <li className="flex justify-between gap-3"><span>四獎・下次購課 8 折券</span><strong>25%</strong></li>
-          <li className="flex justify-between gap-3"><span>幸運獎・下次購課 85 折券</span><strong>60%</strong></li>
+          <li className="flex justify-between gap-3"><span>頭獎・免費空瑜一對一課程</span></li>
+          <li className="flex justify-between gap-3"><span>二獎・免費旋轉課程一堂</span></li>
+          <li className="flex justify-between gap-3"><span>三獎・免費空瑜課程一堂</span></li>
+          <li className="flex justify-between gap-3"><span>四獎・下次購課 8 折券</span></li>
+          <li className="flex justify-between gap-3"><span>幸運獎・下次購課 85 折券</span></li>
         </ul>
         <p className="mt-3 text-xs leading-6 text-slate-500">每份獎勵自抽中日起有效六個月。優惠券限每筆課卡訂單使用一張，不得併用；免費一對一課程須聯絡老師安排。</p>
       </section>
