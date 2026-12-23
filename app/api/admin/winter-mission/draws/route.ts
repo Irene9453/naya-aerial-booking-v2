@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
           : courseReward.exists && award?.orderId === orderId && award?.prizeKey === prize.key));
       let awardStatus = awardValid && statuses.has(award?.status) ? String(award?.status) : "missing";
       if (awardStatus === "available" && Number.isSafeInteger(award?.expiresAtMillis) &&
-          Number(award.expiresAtMillis) <= Date.now()) awardStatus = "expired";
+          Number(award?.expiresAtMillis) <= Date.now()) awardStatus = "expired";
       return {
         orderId,
         userId,
