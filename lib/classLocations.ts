@@ -9,8 +9,7 @@ export const CLASS_LOCATIONS = {
     address: "10491 臺北市中山區四平街93號B1",
   },
   "四平C教室": {
-    // 待確認地址，避免將其他教室地址錯誤顯示給學員。
-    address: "",
+    address: "10491 臺北市中山區四平街93號B1",
   },
 } as const;
 
