@@ -72,6 +72,18 @@ export default function WinterPurchaseDrawPage() {
         <p className="mt-3 text-sm leading-7 text-slate-600">購買課卡並由老師確認收款後，符合活動資格的每筆訂單可以抽一次，百分百有獎。</p>
         <p className="mt-1 text-xs text-slate-500">購課資格期間：2026/12/20–2027/1/5；抽獎至 2027/1/10（台灣時間）</p>
       </header>
+      <section className="rounded-3xl border border-amber-100 bg-white p-5 shadow-sm">
+        <h2 className="text-center text-lg font-bold text-rose-900">🎀 每抽必中・冬日驚喜獎項</h2>
+        <p className="mt-1 text-center text-xs text-slate-500">獎項機率固定，抽獎時由伺服器決定；每一筆成功付款訂單限抽一次。</p>
+        <ul className="mt-4 space-y-2 text-sm text-slate-700">
+          <li className="flex justify-between gap-3"><span>頭獎・免費空瑜一對一課程</span><strong>1%</strong></li>
+          <li className="flex justify-between gap-3"><span>二獎・免費旋轉課程一堂</span><strong>4%</strong></li>
+          <li className="flex justify-between gap-3"><span>三獎・免費空瑜課程一堂</span><strong>10%</strong></li>
+          <li className="flex justify-between gap-3"><span>四獎・下次購課 8 折券</span><strong>25%</strong></li>
+          <li className="flex justify-between gap-3"><span>幸運獎・下次購課 85 折券</span><strong>60%</strong></li>
+        </ul>
+        <p className="mt-3 text-xs leading-6 text-slate-500">每份獎勵自抽中日起有效六個月。優惠券限每筆課卡訂單使用一張，不得併用；免費一對一課程須聯絡老師安排。</p>
+      </section>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{error}</p>}
       {checking && <p className="rounded-xl bg-white p-5">正在確認會員登入狀態…</p>}
       {!checking && !signedIn && <section className="space-y-3 rounded-2xl bg-white p-6">
@@ -79,9 +91,9 @@ export default function WinterPurchaseDrawPage() {
         <p className="text-sm leading-7 text-slate-600">抽獎與你的真實購課訂單綁定，不能透過未登入的預覽版獲得抽獎機會。</p>
         <Link href="/member" className="block rounded-xl bg-rose-700 p-3 text-center font-semibold text-white">返回會員中心</Link>
       </section>}
-      {signedIn && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === "true" && (
+      {signedIn && (
         <Link href="/winter-mission/rewards" className="block rounded-xl bg-white p-4 font-semibold text-rose-800 underline">
-          查看及兌換冬日免費課獎勵（測試）
+          🎁 查看及兌換我的冬日免費課獎勵
         </Link>
       )}
       {signedIn && !data && !error && <p className="rounded-xl bg-white p-5">正在核對已確認收款的購課訂單…</p>}
@@ -100,7 +112,9 @@ export default function WinterPurchaseDrawPage() {
       {result && <section role="status" className="space-y-2 rounded-3xl bg-rose-100 p-6 text-center text-rose-900">
         <p className="text-3xl">🎉</p>
         <h2 className="text-xl font-bold">恭喜抽中：{result.prize}</h2>
-        <p className="text-sm">獎勵有效至 {result.expiresOn}（台灣時間）</p>
+        <p className="text-sm">獎勵有效至 {result.expiresOn} 23:59（台灣時間）</p>
+        <Link href="/rewards" className="block text-sm font-bold underline">查看我的優惠券</Link>
+        <Link href="/winter-mission/rewards" className="block text-sm font-bold underline">查看免費課程獎勵</Link>
       </section>}
       <p className="text-center text-xs text-slate-500">抽獎資格由系統依實際訂單付款及完成狀態驗證，不能自行新增機會。</p>
     </div>
