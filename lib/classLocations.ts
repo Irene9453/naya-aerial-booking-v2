@@ -8,7 +8,13 @@ export const CLASS_LOCATIONS = {
   "松江南京｜B 教室": {
     address: "10491 臺北市中山區四平街93號B1",
   },
+  "四平C教室": {
+    // 待確認地址，避免將其他教室地址錯誤顯示給學員。
+    address: "",
+  },
 } as const;
+
+export const CLASS_LOCATION_OPTIONS = Object.keys(CLASS_LOCATIONS) as Array<keyof typeof CLASS_LOCATIONS>;
 
 export function getClassLocationAddress(location: string): string {
   if (Object.prototype.hasOwnProperty.call(CLASS_LOCATIONS, location)) {

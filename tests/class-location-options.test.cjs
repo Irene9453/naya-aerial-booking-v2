@@ -1,0 +1,24 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = process.env.NAYA_TEST_SOURCE_ROOT || path.resolve(__dirname, "..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+
+test("四平C教室 is available in shared classroom options", () => {
+  const locations = read("lib/classLocations.ts");
+  assert.match(locations, /"四平C教室":\s*\{/);
+  assert.match(locations, /export const CLASS_LOCATION_OPTIONS = Object\.keys\(CLASS_LOCATIONS\)/);
+});
+
+test("create and edit classroom menus both offer 四平C教室", () => {
+  const create = read("components/AdminCreateClass.tsx");
+  const edit = read("components/AdminEditClassLocation.tsx");
+  assert.match(create, /<option value="四平C教室">四平C教室<\/option>/);
+  assert.match(edit, /"四平C教室"/);
+});
+
+test("new classroom does not reuse an unconfirmed address", () => {
+  const locations = read("lib/classLocations.ts");
+  assert.match(locations, /"四平C教室":\s*\{[^}]*address:\s*""/);
+});

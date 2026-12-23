@@ -8,6 +8,7 @@ const LOCATIONS = [
   "中山國小",
   "松江南京｜A 教室",
   "松江南京｜B 教室",
+  "四平C教室",
 ] as const;
 
 type Props = {
