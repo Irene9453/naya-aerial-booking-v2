@@ -18,7 +18,8 @@ test("create and edit classroom menus both offer 四平C教室", () => {
   assert.match(edit, /"四平C教室"/);
 });
 
-test("new classroom does not reuse an unconfirmed address", () => {
+test("四平C教室 uses the confirmed 四平街93號B1 address and shares the existing map-link helper", () => {
   const locations = read("lib/classLocations.ts");
-  assert.match(locations, /"四平C教室":\s*\{[^}]*address:\s*""/);
+  assert.match(locations, /"四平C教室":\s*\{[^}]*address:\s*"10491 臺北市中山區四平街93號B1"/);
+  assert.match(locations, /getClassLocationMapsUrl\(location: string\)/);
 });
