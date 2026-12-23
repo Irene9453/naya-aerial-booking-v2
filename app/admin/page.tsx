@@ -385,6 +385,9 @@ allowMonthlyBooking: Boolean(
           <Link href="/admin/winter-results" className="inline-flex rounded-xl bg-rose-700 px-5 py-3 font-semibold text-white">
             🦋 查看冬日闖關紀錄與成績
           </Link>
+          <Link href="/admin/winter-draws" className="inline-flex rounded-xl border border-rose-300 px-5 py-3 font-semibold text-rose-800">
+            🎁 查看購課抽獎紀錄
+          </Link>
           <Link href="/admin/winter-rewards" className="inline-flex rounded-xl border border-rose-300 px-5 py-3 font-semibold text-rose-800">
             冬日一對一獎勵核銷
           </Link>
