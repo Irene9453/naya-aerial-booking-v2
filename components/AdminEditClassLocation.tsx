@@ -3,12 +3,7 @@
 import { useEffect, useState } from "react";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-
-const LOCATIONS = [
-  "中山國小",
-  "松江南京｜A 教室",
-  "松江南京｜B 教室",
-] as const;
+import { CLASS_LOCATION_OPTIONS } from "@/lib/classLocations";
 
 type Props = {
   classId: string;
@@ -31,7 +26,7 @@ export default function AdminEditClassLocation({
   }, [location, isEditing]);
 
   async function handleSave() {
-    if (!LOCATIONS.some((item) => item === selectedLocation)) {
+    if (!CLASS_LOCATION_OPTIONS.some((item) => item === selectedLocation)) {
       setMessage("請選擇上課地點。");
       return;
     }
@@ -93,7 +88,7 @@ export default function AdminEditClassLocation({
         className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
       >
         <option value="">請選擇上課地點</option>
-        {LOCATIONS.map((item) => (
+        {CLASS_LOCATION_OPTIONS.map((item) => (
           <option key={item} value={item}>
             {item}
           </option>
