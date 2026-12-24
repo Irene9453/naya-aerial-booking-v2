@@ -64,8 +64,23 @@ export async function POST(request: NextRequest) {
       if (!course.exists) throw new ChangeError("找不到課程。", 404);
       const data = course.data()!;
       if (data.status !== "open") throw new ChangeError("已取消或關閉的課程不可修改。");
-      if (!(data.startTime instanceof Timestamp) || data.startTime.toMillis() <= Date.now()) {
-        throw new ChangeError("已開始或已結束的課程不可修改。");
+      if (!(data.startTime instanceof Timestamp)) throw new ChangeError("原課程時間異常。");
+      if (data.startTime.toMillis() <= Date.now()) {
+        // Explicit repair only: a class created after its scheduled start cannot be a legitimate upcoming class.
+        if (fields.repairPastDate !== true || !(data.createdAt instanceof Timestamp) ||
+            data.createdAt.toMillis() <= data.startTime.toMillis() ||
+            data.bookedCount !== 0 || courseName !== data.courseName ||
+            !(data.endTime instanceof Timestamp)) {
+          throw new ChangeError("僅可修正建立時已過期、零預約且未更改名稱的誤建課程。");
+        }
+        const history = await tx.get(adminDb.collection("bookings").where("classId", "==", cid).limit(1));
+        if (!history.empty || !bookings.empty) throw new ChangeError("此課程曾有預約紀錄，不可使用日期修復。");
+        const duplicates = await tx.get(adminDb.collection("classes").where("startTime", "==", newStart));
+        if (duplicates.docs.some(doc => doc.id !== cid && doc.data().status !== "cancelled" && doc.data().courseName === courseName)) {
+          throw new ChangeError("目標日期已有相同課程，未進行修改。");
+        }
+      } else if (fields.repairPastDate === true) {
+        throw new ChangeError("此課程已非過期誤建課程，請重新整理。");
       }
       if (bookings.size > 80) throw new ChangeError("預約人數超出單次可安全更新的範圍，請聯絡系統管理員。");
       const nameChanged = String(data.courseName ?? "") !== courseName;
