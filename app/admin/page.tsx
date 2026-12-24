@@ -222,6 +222,55 @@ journeyLegacyClasses: Number(
             }
           );
 
+          // Firebase client listeners may temporarily return an empty local cache
+          // while overseas connections are unstable. Verify the count against
+          // the server before treating an empty snapshot as zero.
+          let serverRequestRunning = false;
+          let lastClientHadClasses = false;
+          async function verifyClassesWithServer() {
+            if (serverRequestRunning || !isCurrent()) return;
+            serverRequestRunning = true;
+            setClassesLoadStatus("loading");
+            try {
+              const token = await user.getIdToken();
+              const response = await fetch("/api/admin/classes/list", {
+                headers: { Authorization: `Bearer ${token}` },
+                cache: "no-store",
+                signal: AbortSignal.timeout(20000),
+              });
+              const result = await response.json();
+              if (!response.ok || !Array.isArray(result.classes)) {
+                throw new Error(result.error || "伺服器無法確認課程數量。");
+              }
+              if (!isCurrent() || lastClientHadClasses) return;
+              const serverClasses: ClassData[] = result.classes.map((item: {
+                id: string; courseName: string; location: string;
+                startTimeMillis: number | null; endTimeMillis: number | null;
+                pointsRequired: number; capacity: number; bookedCount: number;
+                status: string; allowMonthlyBooking: boolean;
+              }) => ({
+                id: item.id,
+                courseName: item.courseName,
+                location: item.location,
+                startTime: typeof item.startTimeMillis === "number" ? Timestamp.fromMillis(item.startTimeMillis) : null,
+                endTime: typeof item.endTimeMillis === "number" ? Timestamp.fromMillis(item.endTimeMillis) : null,
+                pointsRequired: item.pointsRequired,
+                capacity: item.capacity,
+                bookedCount: item.bookedCount,
+                status: item.status,
+                allowMonthlyBooking: item.allowMonthlyBooking,
+              })).sort((a, b) => (b.startTime?.toMillis() ?? 0) - (a.startTime?.toMillis() ?? 0));
+              setClasses(serverClasses);
+              setClassesLoadStatus("ready");
+            } catch (error) {
+              if (!isCurrent() || lastClientHadClasses) return;
+              setClassesLoadStatus("error");
+              setMessage(error instanceof Error ? error.message : "無法確認課程資料。");
+            } finally {
+              serverRequestRunning = false;
+            }
+          }
+
           const classesQuery = query(collection(db, "classes"));
 
           unsubscribeClasses = onSnapshot(
@@ -257,14 +306,20 @@ allowMonthlyBooking: Boolean(
   return secondTime - firstTime;
 });
 
+              if (nextClasses.length === 0) {
+                // Do not mistake a cached empty snapshot for a deleted class list.
+                void verifyClassesWithServer();
+                return;
+              }
+              lastClientHadClasses = true;
               setClasses(nextClasses);
               setClassesLoadStatus("ready");
             },
             (error) => {
               if (!isCurrent()) return;
               console.error(error);
-              setClassesLoadStatus("error");
-              setMessage("讀取課程資料失敗，請點選重新讀取，或確認 Firebase 連線狀態。");
+              setMessage("Firebase 即時讀取暫時失敗，正在嘗試伺服器備援查詢。");
+              void verifyClassesWithServer();
             }
           );
         },
