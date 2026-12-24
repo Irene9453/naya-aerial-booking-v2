@@ -678,7 +678,7 @@ export default function AdminCreateClass() {
                   <option value="中山國小">中山國小</option>
                   <option value="松江南京｜A 教室">松江南京｜A 教室</option>
                   <option value="松江南京｜B 教室">松江南京｜B 教室</option>
-                  <option value="四平C教室">四平C教室</option>
+                  <option value="松江南京｜C教室">松江南京｜C教室</option>
                 </select>
               </div>
 
