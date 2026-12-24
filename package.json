@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:winter && next build --webpack && node scripts/repair-january-2027-classes.mjs",
+    "build": "npm run test:winter && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test:winter": "node --test tests/winter-mission.test.cjs"
