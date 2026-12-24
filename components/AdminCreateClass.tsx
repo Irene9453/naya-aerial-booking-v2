@@ -77,6 +77,7 @@ function formatPreviewDate(dateString: string) {
   );
 
   return date.toLocaleDateString("zh-TW", {
+    year: "numeric",
     month: "numeric",
     day: "numeric",
     weekday: "short",
@@ -158,8 +159,10 @@ export default function AdminCreateClass() {
     useState("");
 
   // 整月
-  const [month, setMonth] =
-    useState("");
+  const [year, setYear] = useState("");
+  const [monthNumber, setMonthNumber] = useState("");
+  const month = year && monthNumber ? `${year}-${monthNumber}` : "";
+  const currentYear = Number(new Intl.DateTimeFormat("en", { timeZone: "Asia/Taipei", year: "numeric" }).format(new Date()));
 
   const [weekday, setWeekday] =
     useState(2);
@@ -228,7 +231,8 @@ export default function AdminCreateClass() {
     setSelectedCourse("");
     setSpecialName(""); setEndNextDay(false);
     setDate("");
-    setMonth("");
+    setYear("");
+    setMonthNumber("");
     setWeekday(2);
     setExcludedDates([]);
     setStartTime("");
@@ -375,7 +379,7 @@ export default function AdminCreateClass() {
       !month
     ) {
       setMessage(
-        "請選擇要建立的月份。"
+        "請選擇要建立的年份與月份。"
       );
       return;
     }
@@ -386,6 +390,11 @@ export default function AdminCreateClass() {
       setMessage(
         "目前沒有可建立的課程日期。"
       );
+      return;
+    }
+
+    if (datesToCreate.some(classDate => classScheduleDates(classDate, startTime, endTime, endNextDay).startDate.getTime() <= Date.now())) {
+      setMessage("選取的課程包含已過去的開始時間（台灣時間），請確認年份、月份並取消勾選已過去的日期。");
       return;
     }
 
@@ -657,7 +666,7 @@ export default function AdminCreateClass() {
                       )
                     }
                     placeholder="例如：6"
-                    className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
+                    className="w-full min-w-0 max-w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
                   />
                 </div>
               )}
@@ -700,7 +709,7 @@ export default function AdminCreateClass() {
                           .value
                       )
                     }
-                    className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
+                    className="w-full min-w-0 max-w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
                   />
                 </div>
               )}
@@ -711,28 +720,18 @@ export default function AdminCreateClass() {
                 <>
                   <div className="mt-5 grid gap-5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-2 block font-semibold text-slate-800">
-                        月份
-                      </label>
-
-                      <input
-                        type="month"
-                        required
-                        value={month}
-                        onChange={(
-                          event
-                        ) => {
-                          setMonth(
-                            event.target
-                              .value
-                          );
-
-                          setExcludedDates(
-                            []
-                          );
-                        }}
-                        className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
-                      />
+                      <label htmlFor="class-year" className="mb-2 block font-semibold text-slate-800">年份</label>
+                      <select id="class-year" required value={year} onChange={event => { setYear(event.target.value); setExcludedDates([]); }} className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3">
+                        <option value="">請選擇年份</option>
+                        {Array.from({ length: 6 }, (_, index) => currentYear + index).map(value => <option key={value} value={value}>{value} 年</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="class-month" className="mb-2 block font-semibold text-slate-800">月份</label>
+                      <select id="class-month" required value={monthNumber} onChange={event => { setMonthNumber(event.target.value); setExcludedDates([]); }} className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3">
+                        <option value="">請選擇月份</option>
+                        {Array.from({ length: 12 }, (_, index) => index + 1).map(value => <option key={value} value={String(value).padStart(2, "0")}>{value} 月</option>)}
+                      </select>
                     </div>
 
                     <div>
@@ -783,7 +782,7 @@ export default function AdminCreateClass() {
                     0 && (
                     <div className="mt-5 rounded-2xl bg-sky-50 p-5">
                       <p className="font-semibold text-slate-800">
-                        本月預計建立
+                        {year} 年 {Number(monthNumber)} 月預計建立
                       </p>
 
                       <p className="mt-1 text-xs text-slate-500">
@@ -867,7 +866,7 @@ export default function AdminCreateClass() {
                       setEndTime(suggested.endTime);
                       setEndNextDay(suggested.nextDay);
                     }}
-                    className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
+                    className="w-full min-w-0 max-w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
                   />
                 </div>
 
@@ -886,7 +885,7 @@ export default function AdminCreateClass() {
                           .value
                       )
                     }
-                    className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
+                    className="w-full min-w-0 max-w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
                   />
                 </div>
               </div>
@@ -923,7 +922,7 @@ export default function AdminCreateClass() {
                           .value
                       )
                     }
-                    className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
+                    className="w-full min-w-0 max-w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-sky-500"
                   />
                 </div>
               </div>
@@ -959,7 +958,7 @@ export default function AdminCreateClass() {
                     ? "建立中……"
                     : createMode ===
                         "monthly"
-                      ? `建立 ${datesToCreate.length} 堂課`
+                      ? `建立 ${year || "—"} 年 ${monthNumber ? Number(monthNumber) : "—"} 月 ${datesToCreate.length} 堂課`
                       : "建立課程"}
                 </button>
               </div>
