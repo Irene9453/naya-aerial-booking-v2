@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { getClassLocationLabel } from "@/lib/classLocations";
 
 const LOCATIONS = [
   "中山國小",
   "松江南京｜A 教室",
   "松江南京｜B 教室",
-  "四平C教室",
+  "松江南京｜C教室",
 ] as const;
 
 type Props = {
@@ -21,13 +22,13 @@ export default function AdminEditClassLocation({
   location,
 }: Props) {
   const [isEditing, setIsEditing] = useState(false);
-  const [selectedLocation, setSelectedLocation] = useState(location);
+  const [selectedLocation, setSelectedLocation] = useState(getClassLocationLabel(location));
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
     if (!isEditing) {
-      setSelectedLocation(location);
+      setSelectedLocation(getClassLocationLabel(location));
     }
   }, [location, isEditing]);
 
@@ -59,7 +60,7 @@ export default function AdminEditClassLocation({
     return (
       <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="text-sm text-slate-600">
-          📍 {location || "地點待確認"}
+          📍 {getClassLocationLabel(location) || "地點待確認"}
         </span>
 
         <button
