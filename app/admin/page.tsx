@@ -129,7 +129,8 @@ export default function AdminPage() {
         return;
       }
 
-      const adminRef = doc(db, "users", user.uid);
+      const signedInUser = user;
+      const adminRef = doc(db, "users", signedInUser.uid);
 
       unsubscribeAdmin = onSnapshot(
         adminRef,
@@ -232,7 +233,7 @@ journeyLegacyClasses: Number(
             serverRequestRunning = true;
             setClassesLoadStatus("loading");
             try {
-              const token = await user.getIdToken();
+              const token = await signedInUser.getIdToken();
               const response = await fetch("/api/admin/classes/list", {
                 headers: { Authorization: `Bearer ${token}` },
                 cache: "no-store",
@@ -243,12 +244,12 @@ journeyLegacyClasses: Number(
                 throw new Error(result.error || "伺服器無法確認課程數量。");
               }
               if (!isCurrent() || lastClientHadClasses) return;
-              const serverClasses: ClassData[] = result.classes.map((item: {
+              const serverClasses: ClassData[] = (result.classes as Array<{
                 id: string; courseName: string; location: string;
                 startTimeMillis: number | null; endTimeMillis: number | null;
                 pointsRequired: number; capacity: number; bookedCount: number;
                 status: string; allowMonthlyBooking: boolean;
-              }) => ({
+              }>).map((item) => ({
                 id: item.id,
                 courseName: item.courseName,
                 location: item.location,
@@ -270,6 +271,9 @@ journeyLegacyClasses: Number(
               serverRequestRunning = false;
             }
           }
+
+          // Start a parallel, authoritative server read even if the realtime listener never responds.
+          void verifyClassesWithServer();
 
           const classesQuery = query(collection(db, "classes"));
 
