@@ -23,7 +23,7 @@ test("松江南京｜C教室 uses the confirmed 四平街93號B1 address and sha
   assert.match(locations, /"松江南京｜C教室":\s*\{[^}]*address:\s*"10491 臺北市中山區四平街93號B1"/);
   assert.match(locations, /getClassLocationMapsUrl\(location: string\)/);
 });
-\n
+
 test("legacy classroom identifier is normalized for address and display", () => {
   const locations = read("lib/classLocations.ts");
   assert.match(locations, /location === "四平C教室" \? "松江南京｜C教室"/);
