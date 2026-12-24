@@ -89,6 +89,7 @@ export default function AdminPage() {
 
   const [students, setStudents] = useState<StudentData[]>([]);
   const [classes, setClasses] = useState<ClassData[]>([]);
+  const [classesLoadStatus, setClassesLoadStatus] = useState<"loading" | "ready" | "error">("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -120,7 +121,7 @@ export default function AdminPage() {
       unsubscribeAdmin?.(); stopData();
       unsubscribeAdmin = undefined;
       startLoadingDeadline();
-      setIsAdmin(false); setIsLoading(true); setStudents([]); setClasses([]); setMessage("");
+      setIsAdmin(false); setIsLoading(true); setStudents([]); setClasses([]); setClassesLoadStatus("loading"); setMessage("");
       if (!user) {
         // Avoid a redirect loop if this preview cannot restore the Firebase login.
         setMessage("此網站目前沒有可使用的登入狀態。測試版可能與正式版使用不同的 Firebase 帳號資料，請確認測試環境權限。");
@@ -257,11 +258,13 @@ allowMonthlyBooking: Boolean(
 });
 
               setClasses(nextClasses);
+              setClassesLoadStatus("ready");
             },
             (error) => {
               if (!isCurrent()) return;
               console.error(error);
-              setMessage("讀取課程資料失敗。");
+              setClassesLoadStatus("error");
+              setMessage("讀取課程資料失敗，請點選重新讀取，或確認 Firebase 連線狀態。");
             }
           );
         },
@@ -319,6 +322,19 @@ allowMonthlyBooking: Boolean(
           </p>
         </div>
 
+        {classesLoadStatus === "error" && (
+          <div role="alert" className="mt-6 rounded-xl border border-red-300 bg-red-50 px-5 py-4 text-red-900">
+            <p className="font-semibold">課程資料讀取失敗，畫面上的課程數量不代表實際筆數。</p>
+            <p className="mt-1 text-sm">{message || "請確認網路及 Firebase 權限後重新讀取。"}</p>
+            <button type="button" onClick={() => setLoadAttempt((value) => value + 1)}
+              className="mt-3 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white">重新讀取課程</button>
+          </div>
+        )}
+        {classesLoadStatus === "loading" && (
+          <p role="status" className="mt-6 rounded-lg bg-sky-50 px-5 py-3 text-sm text-sky-800">
+            課程資料載入中，尚未確認課程總數……
+          </p>
+        )}
         <AdminSection title="後台總覽" description="會員人數與課程數量"><div className="grid gap-6 p-5 sm:grid-cols-2 lg:grid-cols-3">
   <article className="rounded-3xl bg-white p-7 shadow-sm">
     <p className="text-sm font-semibold text-slate-500">
@@ -336,7 +352,7 @@ allowMonthlyBooking: Boolean(
     </p>
 
     <p className="mt-3 text-4xl font-bold text-sky-600">
-      {classes.length}
+      {classesLoadStatus === "ready" ? classes.length : classesLoadStatus === "error" ? "讀取失敗" : "載入中"}
     </p>
   </article>
 
@@ -361,7 +377,7 @@ allowMonthlyBooking: Boolean(
 
 {/* 課程管理 */}
 <AdminSection title="老師代學生預約" description="選擇學生及課程，直接扣學生點數或體驗券，並加入預約名單"><AdminBookForStudent students={students} classes={classes} /></AdminSection>
-<AdminSection title="課程管理"><ClassManager classes={classes} /></AdminSection>
+<AdminSection title="課程管理">{classesLoadStatus === "ready" ? <ClassManager classes={classes} /> : <p className="p-5 text-sm text-slate-600">課程資料尚未成功載入；請使用上方「重新讀取課程」檢查後再管理課程，避免誤以為課程已消失。</p>}</AdminSection>
 
 {/* 舊會員移轉管理 */}
 <AdminSection title="舊會員移轉管理"><AdminLegacyMemberManager /></AdminSection>
