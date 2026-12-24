@@ -2,6 +2,7 @@
 
 import {
   getClassLocationAddress,
+  getClassLocationLabel,
   getClassLocationMapsUrl,
 } from "@/lib/classLocations";
 
@@ -744,7 +745,7 @@ const historyBookings = bookings
                         {formatDateTime(booking.classStartTime)}
                       </p>
                       <p className="mt-2 text-sm text-slate-600">
-                        📍 {classLocations[booking.classId] || booking.location || "地點待確認"}
+                        📍 {getClassLocationLabel(classLocations[booking.classId] || booking.location || "") || "地點待確認"}
                         {getClassLocationAddress(classLocations[booking.classId] || booking.location) && (
                           <span className="mt-1 block text-sm text-slate-500">
                             📌 {getClassLocationAddress(classLocations[booking.classId] || booking.location)}
