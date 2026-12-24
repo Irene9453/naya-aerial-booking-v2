@@ -2,6 +2,7 @@
 
 import {
   getClassLocationAddress,
+  getClassLocationLabel,
   getClassLocationMapsUrl,
 } from "@/lib/classLocations";
 
@@ -553,7 +554,7 @@ const groupedClasses =
             </p>
 
             <p className="mt-2 text-sm text-slate-600">
-              📍 {classItem.location || "地點待確認"}
+              📍 {getClassLocationLabel(classItem.location || "") || "地點待確認"}
                   {getClassLocationAddress(classItem.location) && (
                     <span className="mt-1 block text-sm text-slate-500">
                       📌 {getClassLocationAddress(classItem.location)}
