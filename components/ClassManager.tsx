@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Timestamp } from "firebase/firestore";
+import { auth } from "@/lib/firebase";
 
 import AdminSection from "@/components/AdminSection";
 import { groupAdminClasses, classTime, classEndTime, type AdminClassCategory } from "@/lib/adminClassGroups";
@@ -91,6 +92,38 @@ function getMonthLabel(key: string) {
   return `${year} 年 ${Number(month)} 月`;
 }
 
+function RepairPastClass({ item }: { item: ClassData }) {
+  const [date, setDate] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const time = item.startTime ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(item.startTime.toDate()) : "";
+  async function repair() {
+    if (!date || !time || busy) return;
+    if (!window.confirm(`確認將 ${item.courseName} 從 ${formatDateTime(item.startTime)} 修正至 ${date} ${time}（台灣時間）？`)) return;
+    setBusy(true); setMessage("");
+    try {
+      const user = auth.currentUser;
+      if (!user) throw Error("請重新登入管理員。");
+      const response = await fetch("/api/admin/classes/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
+        body: JSON.stringify({ classId: item.id, courseName: item.courseName, startTimeIso: new Date(`${date}T${time}:00+08:00`).toISOString(), operationId: crypto.randomUUID(), repairPastDate: true }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw Error(result.error || "修正失敗。");
+      setMessage("已修正，請查看未來課程。");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "修正失敗"); }
+    finally { setBusy(false); }
+  }
+  return <details className="mt-3 rounded-xl border border-amber-200 p-3">
+    <summary className="cursor-pointer text-sm font-semibold text-amber-800">修正誤建日期（限建立時已過期且無任何預約紀錄）</summary>
+    <p className="mt-2 text-xs text-slate-600">選擇正確上課日期，保留原時段 {time}、時長與課程 ID。</p>
+    <input aria-label="正確上課日期" type="date" value={date} onChange={event => setDate(event.target.value)} className="mt-2 w-full min-w-0 rounded-lg border p-2" />
+    <button type="button" disabled={!date || busy} onClick={() => void repair()} className="mt-2 rounded-lg bg-amber-700 px-3 py-2 text-sm text-white disabled:opacity-50">{busy ? "修正中…" : "確認修正日期"}</button>
+    {message && <p role="status" className="mt-2 text-sm">{message}</p>}
+  </details>;
+}
+
 export default function ClassManager({
   classes,
 }: ClassManagerProps) {
@@ -168,6 +201,7 @@ export default function ClassManager({
                       <p className="mt-1 text-xs text-amber-800">未記錄結束時間，依開始時間分類</p>
                     )}
                     <AdminEditClassLocation classId={classItem.id} location={classItem.location ?? ""} />
+                    {category === "past" && classItem.status === "open" && classItem.bookedCount === 0 && classItem.startTime && <RepairPastClass item={classItem} />}
                     {category === "upcoming" && start !== null && start > now && classItem.status === "open" && (
                       <AdminEditClassDetails classId={classItem.id} courseName={classItem.courseName} startTime={classItem.startTime} bookedCount={classItem.bookedCount} />
                     )}
